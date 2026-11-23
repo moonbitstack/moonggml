@@ -1,0 +1,10 @@
+// A two-layer network, built and run: `moon run src/examples/01-mlp`.
+pkgtype(kind: "executable")
+
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/cpu",
+  "moonbitstack/moonggml/sched",
+}
