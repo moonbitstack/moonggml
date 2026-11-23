@@ -1,0 +1,112 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/graph"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+pub let rope : Rope
+
+// Errors
+
+// Types and methods
+pub struct Ctx {
+  graph : Graph
+}
+pub fn Ctx::add(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::argmax(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::cont(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::cpy(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::gelu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::get_rows(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::graph(Self) -> Graph
+pub fn Ctx::input(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::new() -> Self
+pub fn Ctx::norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::output(Self, @tensor.Tensor) -> @tensor.Tensor
+pub fn Ctx::permute(Self, @tensor.Tensor, axes~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::reshape(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::rms_norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::rope(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::scale(Self, @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::silu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::soft_max(Self, @tensor.Tensor, mask? : @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::swiglu(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::transpose(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::view(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::zeros(Self, dtype~ : @tensor.Dtype, ne~ : Array[Int32], name? : String) -> @tensor.Tensor raise @tensor.Refused
+
+pub struct Graph {
+  nodes : Array[Node]
+  inputs : Array[@tensor.Tensor]
+  outputs : Array[@tensor.Tensor]
+}
+pub fn Graph::inputs(Self) -> Array[@tensor.Tensor]
+pub fn Graph::len(Self) -> Int32
+pub fn Graph::new() -> Self
+pub fn Graph::node(Self, Int32) -> Node raise @tensor.Refused
+pub fn Graph::nodes(Self) -> Array[Node]
+pub fn Graph::outputs(Self) -> Array[@tensor.Tensor]
+pub fn Graph::summary(Self) -> String
+
+pub struct Node {
+  op : Op
+  src : Array[@tensor.Tensor]
+  dst : @tensor.Tensor
+}
+pub fn Node::dst(Self) -> @tensor.Tensor
+pub fn Node::new(op~ : Op, src~ : Array[@tensor.Tensor], dst~ : @tensor.Tensor) -> Self
+pub fn Node::op(Self) -> Op
+pub fn Node::src(Self) -> Array[@tensor.Tensor]
+
+#derive(@debug.Debug)
+pub(all) enum Op {
+  GetRows
+  MulMat
+  Add
+  Mul
+  Scale(Float)
+  RmsNorm(Float)
+  Norm(Float)
+  Rope(Rope)
+  SoftMax(Float)
+  Silu
+  Gelu
+  SwiGlu
+  Cpy
+  Cont
+  Permute(Array[Int32])
+  Transpose
+  View(Array[Int32])
+  Reshape(Array[Int32])
+  ArgMax
+}
+pub fn Op::name(Self) -> String
+pub fn Op::out_dtype(Self, Array[@tensor.Dtype]) -> @tensor.Dtype
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rope {
+  n_dims : Int32
+  mode : RopeMode
+  freq_base : Float
+  freq_scale : Float
+  ext_factor : Float
+  attn_factor : Float
+  beta_fast : Float
+  beta_slow : Float
+  n_ctx_orig : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RopeMode {
+  Norm
+  NeoX
+}
+
+// Type aliases
+
+// Traits

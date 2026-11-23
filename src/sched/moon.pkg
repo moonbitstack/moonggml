@@ -1,0 +1,16 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// The schedule: which backend runs which step, when memory is reserved, and the
+// order the slices run in. One backend and one slice in this segment; the shape
+// is the one several backends need.
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/plan",
+  "moonbitstack/moonggml/backend",
+}
+
+import {
+  "moonbitstack/moonggml/cpu",
+} for "test"

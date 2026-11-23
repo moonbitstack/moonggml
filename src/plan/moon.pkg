@@ -1,0 +1,10 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Where each intermediate value lives, and for how long. The planner decides;
+// the schedule reserves what the plan asks for. Fusion and reuse arrive as
+// passes and another planner, so the seam is here from the start.
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+}

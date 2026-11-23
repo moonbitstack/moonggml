@@ -1,0 +1,9 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// The graph: operations as nodes over tensors, built by a context that hands
+// back a new tensor for each one. Values are never rewritten in place, so a node
+// names its inputs for as long as the graph exists.
+import {
+  "moonbitstack/moonggml/tensor",
+}

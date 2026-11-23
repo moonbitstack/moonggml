@@ -1,0 +1,36 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/backend"
+
+import {
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Slice {
+  backend : &Backend
+  first : Int32
+  last : Int32
+}
+pub fn Slice::backend(Self) -> &Backend
+pub fn Slice::contains(Self, Int32) -> Bool
+pub fn Slice::first(Self) -> Int32
+pub fn Slice::last(Self) -> Int32
+pub fn Slice::len(Self) -> Int32
+pub fn Slice::new(backend~ : &Backend, first~ : Int32, last~ : Int32) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait Backend {
+  fn name(Self) -> String
+  fn supports_op(Self, @graph.Op) -> Bool
+  fn alloc(Self, @tensor.Tensor) -> Unit raise @tensor.Refused
+  fn upload(Self, @tensor.Tensor, Bytes) -> Unit raise @tensor.Refused
+  fn read_back(Self, @tensor.Tensor) -> Bytes raise @tensor.Refused
+  fn compute(Self, @graph.Graph, Slice) -> Unit raise @tensor.Refused
+}

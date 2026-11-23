@@ -1,0 +1,10 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// What a backend has to offer: memory, a way to move bytes in and out, and the
+// running of a range of steps. The contract is the seam a second backend plugs
+// into; nothing above it names a particular one.
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+}

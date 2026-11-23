@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/sched"
+
+import {
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/plan",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type Placement
+
+pub struct Sched {
+  backends : Array[&@backend.Backend]
+  planner : &@plan.Planner
+  mut plan : @plan.Plan?
+  placements : Array[Placement]
+}
+pub fn Sched::backends(Self) -> Array[&@backend.Backend]
+pub fn Sched::compute(Self, graph~ : @graph.Graph) -> Unit raise @tensor.Refused
+pub fn Sched::fresh(backends~ : Array[&@backend.Backend]) -> Self raise @tensor.Refused
+pub fn Sched::new(backends~ : Array[&@backend.Backend], planner~ : &@plan.Planner) -> Self raise @tensor.Refused
+pub fn Sched::plan(Self) -> @plan.Plan?
+pub fn Sched::reserve(Self, graph~ : @graph.Graph) -> @plan.Plan raise @tensor.Refused
+pub fn Sched::set_tensor_backend(Self, tensor~ : @tensor.Tensor, backend~ : &@backend.Backend) -> Unit raise @tensor.Refused
+pub fn Sched::split(Self, graph~ : @graph.Graph) -> Array[@backend.Slice] raise @tensor.Refused
+
+// Type aliases
+
+// Traits

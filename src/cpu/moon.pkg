@@ -1,0 +1,25 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// The arithmetic the kernels are built from, written twice: once with 128-bit
+// vectors and once element by element.
+//
+// The vector form is the one that runs: on WebAssembly it is a real instruction,
+// and on the targets without one the compiler lowers the same operations to the
+// same scalar work. The scalar form stays because it is the definition the
+// vector form is checked against, and because it is what a caller gets when it
+// asks for it.
+warnings = "-alert_experimental"
+
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/quant",
+  "moonbitlang/core/v128",
+  "moonbitlang/core/math",
+}
+
+import {
+  "moonbitstack/moonggml/sched",
+} for "test"

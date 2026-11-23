@@ -1,6 +1,15 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
-// The facade: one import gives a caller the vocabulary. The packages underneath
-// are public on their own, so a caller that needs only tensors does not load
-// the rest.
+// The facade: one import gives a caller the vocabulary — types, tensors, the
+// graph, the plan, the schedule and the backend that needs nothing — without
+// naming the packages underneath. Each of them is public on its own, so a caller
+// that needs only tensors, or only the block formats, does not load the rest.
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/plan",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/cpu",
+  "moonbitstack/moonggml/sched",
+}

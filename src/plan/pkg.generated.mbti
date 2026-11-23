@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/plan"
+
+import {
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+pub let fresh : Fresh
+
+// Errors
+
+// Types and methods
+pub struct Fresh {
+  align : Int32
+}
+pub fn Fresh::new(align? : Int32) -> Self raise @tensor.Refused
+pub fn Fresh::plan(Self, graph~ : @graph.Graph) -> Plan
+pub impl Planner for Fresh
+
+pub struct Passes {
+  list : Array[&Pass]
+}
+pub fn Passes::len(Self) -> Int32
+pub fn Passes::none() -> Self
+pub fn Passes::of(list~ : Array[&Pass]) -> Self
+pub fn Passes::run(Self, graph~ : @graph.Graph) -> @graph.Graph
+
+pub struct Plan {
+  slots : Array[Slot]
+  peak_bytes : Int32
+}
+pub fn Plan::new(slots~ : Array[Slot]) -> Self
+pub fn Plan::peak_bytes(Self) -> Int32
+pub fn Plan::slots(Self) -> Array[Slot]
+pub impl Show for Plan
+
+pub(all) struct Slot {
+  tensor : @tensor.Tensor
+  bytes : Int32
+  first : Int32
+  last : Int32
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Pass {
+  fn name(Self) -> String
+  fn run(Self, graph~ : @graph.Graph) -> @graph.Graph
+}
+
+pub(open) trait Planner {
+  fn plan(Self, graph~ : @graph.Graph) -> Plan
+}

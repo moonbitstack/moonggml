@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/cpu"
+
+import {
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+pub let cpu : Cpu
+
+// Errors
+
+// Types and methods
+pub struct Cpu {
+  vector : Bool
+}
+pub fn Cpu::new(vector? : Bool) -> Self
+pub fn Cpu::vector(Self) -> Bool
+pub impl @backend.Backend for Cpu
+
+// Type aliases
+
+// Traits
