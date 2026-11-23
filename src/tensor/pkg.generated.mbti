@@ -1,0 +1,124 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/tensor"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn bf16_to_f32(Int32) -> Float
+
+pub fn f16_to_f32(Int32) -> Float
+
+pub fn f32_to_bf16_bits(Float) -> Int32
+
+pub fn f32_to_f16_bits(Float) -> Int32
+
+pub fn read_f16(FixedArray[Byte], Int32) -> Float
+
+pub fn read_f32_at(FixedArray[Byte], Int32) -> Float
+
+pub fn read_i32_at(FixedArray[Byte], Int32) -> Int32
+
+pub fn read_i8(FixedArray[Byte], Int32) -> Int32
+
+pub fn read_u16_le(FixedArray[Byte], Int32) -> Int32
+
+pub fn read_u32_le(FixedArray[Byte], Int32) -> UInt32
+
+pub fn read_u8(FixedArray[Byte], Int32) -> Int32
+
+pub fn write_f32_at(FixedArray[Byte], Int32, Float) -> Unit
+
+pub fn write_i32_at(FixedArray[Byte], Int32, Int32) -> Unit
+
+pub fn write_u16_le(FixedArray[Byte], Int32, Int32) -> Unit
+
+pub fn write_u32_le(FixedArray[Byte], Int32, UInt32) -> Unit
+
+pub fn write_u8(FixedArray[Byte], Int32, Int32) -> Unit
+
+// Errors
+pub(all) suberror Refused {
+  Refused(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Dtype {
+  F32
+  F16
+  Q4_0
+  Q4_1
+  Q5_0
+  Q5_1
+  Q8_0
+  Q2_K
+  Q3_K
+  Q4_K
+  Q5_K
+  Q6_K
+  I32
+  BF16
+}
+pub fn Dtype::block_bytes(Self) -> Int32
+pub fn Dtype::block_size(Self) -> Int32
+pub fn Dtype::code(Self) -> Int32
+pub fn Dtype::is_float(Self) -> Bool
+pub fn Dtype::is_quantized(Self) -> Bool
+pub fn Dtype::of(Int32) -> Self raise Refused
+pub fn Dtype::row_bytes(Self, Int32) -> Int32 raise Refused
+pub impl Show for Dtype
+
+pub struct HostStorage {
+  image : FixedArray[Byte]
+}
+pub fn HostStorage::bytes(Self) -> Bytes
+pub fn HostStorage::image(Self) -> FixedArray[Byte]
+pub fn HostStorage::new(byte_len~ : Int32) -> Self
+pub fn HostStorage::of_bytes(bytes~ : Bytes) -> Self
+pub fn HostStorage::of_image(image~ : FixedArray[Byte]) -> Self
+pub impl Storage for HostStorage
+
+pub struct Tensor {
+  dtype : Dtype
+  ne : Array[Int32]
+  nb : Array[Int32]
+  name : String
+  mut storage : &Storage?
+}
+pub fn Tensor::byte_len(Self) -> Int32
+pub fn Tensor::bytes(Self) -> Bytes raise Refused
+pub fn Tensor::clear_storage(Self) -> Unit
+pub fn Tensor::dtype(Self) -> Dtype
+pub fn Tensor::f32_at(Self, Int32) -> Float raise Refused
+pub fn Tensor::from_f32(ne~ : Array[Int32], data~ : Array[Float], name? : String) -> Self raise Refused
+pub fn Tensor::from_f32_bits(ne~ : Array[Int32], bits~ : Array[Int32], name? : String) -> Self raise Refused
+pub fn Tensor::from_i32(ne~ : Array[Int32], data~ : Array[Int32], name? : String) -> Self raise Refused
+pub fn Tensor::image(Self) -> FixedArray[Byte] raise Refused
+pub fn Tensor::is_contiguous(Self) -> Bool
+pub fn Tensor::is_quantized(Self) -> Bool
+pub fn Tensor::n_elements(Self) -> Int32
+pub fn Tensor::name(Self) -> String
+pub fn Tensor::nb(Self) -> Array[Int32]
+pub fn Tensor::ne(Self) -> Array[Int32]
+pub fn Tensor::new(dtype~ : Dtype, ne~ : Array[Int32], name? : String) -> Self raise Refused
+pub fn Tensor::of_bytes(dtype~ : Dtype, ne~ : Array[Int32], bytes~ : Bytes, name? : String) -> Self raise Refused
+pub fn Tensor::of_image(dtype~ : Dtype, ne~ : Array[Int32], image~ : FixedArray[Byte], name? : String) -> Self raise Refused
+pub fn Tensor::set_storage(Self, &Storage) -> Unit
+pub fn Tensor::shape_text(Self) -> String
+pub fn Tensor::storage(Self) -> &Storage?
+pub fn Tensor::to_f32(Self) -> Array[Float] raise Refused
+pub fn Tensor::to_i32(Self) -> Array[Int32] raise Refused
+pub fn Tensor::with_name(Self, name~ : String) -> Self raise Refused
+pub fn Tensor::with_storage(dtype~ : Dtype, ne~ : Array[Int32], storage~ : &Storage, name? : String) -> Self raise Refused
+pub impl @debug.Debug for Tensor
+
+// Type aliases
+
+// Traits
+pub(open) trait Storage {
+  fn byte_len(Self) -> Int32
+  fn host_image(Self) -> FixedArray[Byte]?
+}

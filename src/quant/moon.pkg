@@ -1,0 +1,12 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Quantised blocks, read and written the way the format defines them. Every
+// layout here is fixed by the file format, so the arithmetic is written out
+// rather than derived: a reader can check a line against the format's table.
+//
+// Layouts and rounding follow the shapes the format fixes:
+// https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
+import {
+  "moonbitstack/moonggml/tensor",
+}

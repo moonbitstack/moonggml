@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/quant"
+
+import {
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+pub fn dequantize_into(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Float], dst_index? : Int32, n~ : Int32) -> Unit raise @tensor.Refused
+
+pub fn dequantize_into_image(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Byte], dst_index? : Int32, n~ : Int32) -> Unit raise @tensor.Refused
+
+pub fn dequantize_row(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, n~ : Int32) -> Array[Float] raise @tensor.Refused
+
+pub fn quantize_into(dtype~ : @tensor.Dtype, values~ : ArrayView[Float], image~ : FixedArray[Byte], offset? : Int32) -> Unit raise @tensor.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,2 +1,6 @@
-// What this package implements, and a first-hand link to the specification it
-// implements. A package without that link is not finished.
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// The facade: one import gives a caller the vocabulary. The packages underneath
+// are public on their own, so a caller that needs only tensors does not load
+// the rest.

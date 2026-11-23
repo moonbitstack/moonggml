@@ -1,0 +1,5 @@
+// Tensors: what a tensor holds, its type and where its numbers live. Nothing
+// here knows about operations, graphs or backends.
+//
+// The block layouts and the type codes are the ones the GGUF format defines:
+// https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
