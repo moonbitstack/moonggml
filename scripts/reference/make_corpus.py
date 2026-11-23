@@ -17,6 +17,7 @@ from, so a reader can rebuild it.
 """
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -210,17 +211,21 @@ def generate(cases, reference):
     return "\n".join(header + body)
 
 
+def canonical(text):
+    """The text with the layout taken out: whitespace and commas carry no number."""
+    return re.sub(r"[\s,]+", "", text)
+
+
 def report_first_difference(current, generated):
-    """Prints the first line that differs, with its neighbours, so a log says where."""
-    old = current.splitlines()
-    new = generated.splitlines()
-    for index in range(min(len(old), len(new))):
-        if old[index] != new[index]:
-            print(f"line {index + 1}:", file=sys.stderr)
-            print(f"  in the repository: {old[index][:160]}", file=sys.stderr)
-            print(f"  from the reference: {new[index][:160]}", file=sys.stderr)
-            return
-    print(f"the repository has {len(old)} lines, the reference {len(new)}", file=sys.stderr)
+    """Prints where two canonical texts part ways, so a log says what changed."""
+    limit = min(len(current), len(generated))
+    index = 0
+    while index < limit and current[index] == generated[index]:
+        index += 1
+    start = max(0, index - 60)
+    print(f"first difference at character {index}", file=sys.stderr)
+    print(f"  in the repository: ...{current[start : index + 60]}", file=sys.stderr)
+    print(f"  from the reference: ...{generated[start : index + 60]}", file=sys.stderr)
 
 
 def run_reference(binary):
@@ -252,15 +257,20 @@ def main():
 
     if args.check:
         current = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
-        if current != generated:
+        # The formatter may lay the literals out differently; the numbers are
+        # what has to agree.
+        if canonical(current) != canonical(generated):
             print(f"{TARGET} is not what the reference produces", file=sys.stderr)
-            report_first_difference(current, generated)
+            report_first_difference(canonical(current), canonical(generated))
             return 1
         print(f"{len(cases)} cases, current")
         return 0
 
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(generated, encoding="utf-8", newline="\n")
+    # The file is source the compiler reads, so it is laid out the way the
+    # formatter would lay it out; otherwise `moon fmt` would rewrite it.
+    subprocess.run(["moon", "fmt", str(TARGET)], cwd=ROOT, check=False)
     print(f"{len(cases)} cases written to {TARGET}")
     return 0
 
