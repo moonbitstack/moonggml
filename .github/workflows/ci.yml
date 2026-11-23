@@ -65,3 +65,41 @@ jobs:
       - name: interfaces are up to date
         run: |
           moon info --target all && git diff --exit-code
+
+      - name: the code in the docs compiles
+        if: runner.os == 'Linux'
+        run: python3 scripts/check_snippets.py
+
+      - name: the skills are valid
+        if: runner.os == 'Linux'
+        run: |
+          for dir in docs/skills/*/; do
+            [ -f "$dir/SKILL.md" ] || continue
+            pipx run --spec skills-ref agentskills validate "$dir"
+          done
+
+  # The reference: the pinned outside implementation builds its own library, runs
+  # every operation this package implements, and the corpus the tests replay has
+  # to be exactly what it prints. Rebuilding the corpus here is what keeps the
+  # checked-in copy honest.
+  reference:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: cache the reference source and its build
+        uses: actions/cache@v4
+        with:
+          path: scripts/reference/.work
+          key: reference-b12651-${{ hashFiles('scripts/reference/reference.c', 'scripts/reference/CMakeLists.txt') }}
+
+      - name: build the reference and the program that uses it
+        id: reference
+        run: echo "binary=$(bash scripts/reference/build.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: the corpus is what the reference prints
+        run: python3 scripts/reference/make_corpus.py --check --binary "${{ steps.reference.outputs.binary }}"
