@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/internal/corpus"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+pub fn case_count() -> Int32
+
+pub fn cases() -> Array[Case]
+
+// Errors
+
+// Types and methods
+pub(all) struct Case {
+  name : String
+  kind : Kind
+  dtype : @tensor.Dtype
+  ne : Array[Int32]
+  src : Array[Int32]
+  src1 : Array[Int32]
+  raw : Array[Int32]
+  aux : Array[Int32]
+  shape : Array[Int32]
+  ids : Array[Int32]
+  param : Array[Int32]
+  mask : Array[Int32]
+  out : Array[Int32]
+  ints : Array[Int32]
+  out_bytes : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Kind {
+  Dequantize
+  Quantize
+  MulMat
+  GetRows
+  Add
+  Mul
+  Scale
+  RmsNorm
+  Norm
+  SoftMax
+  Silu
+  Gelu
+  SwiGlu
+  Cpy
+  Cont
+  Permute
+  Transpose
+  View
+  Reshape
+  ArgMax
+  Rope
+  RopeNeoX
+}
+
+// Type aliases
+
+// Traits

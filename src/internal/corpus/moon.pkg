@@ -1,0 +1,19 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Replays the reference corpus through this library.
+//
+// Every case runs twice: once with the 128-bit arithmetic and once with the
+// scalar arithmetic. The two are held to the same expected values, which is what
+// makes the vector form more than an assertion.
+import {
+  "moonbitstack/moonggml/tensor",
+}
+
+import {
+  "moonbitstack/moonggml/quant",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/cpu",
+  "moonbitstack/moonggml/sched",
+} for "wbtest"
