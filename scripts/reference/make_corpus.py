@@ -210,6 +210,19 @@ def generate(cases, reference):
     return "\n".join(header + body)
 
 
+def report_first_difference(current, generated):
+    """Prints the first line that differs, with its neighbours, so a log says where."""
+    old = current.splitlines()
+    new = generated.splitlines()
+    for index in range(min(len(old), len(new))):
+        if old[index] != new[index]:
+            print(f"line {index + 1}:", file=sys.stderr)
+            print(f"  in the repository: {old[index][:160]}", file=sys.stderr)
+            print(f"  from the reference: {new[index][:160]}", file=sys.stderr)
+            return
+    print(f"the repository has {len(old)} lines, the reference {len(new)}", file=sys.stderr)
+
+
 def run_reference(binary):
     result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
     return result.stdout
@@ -241,6 +254,7 @@ def main():
         current = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
         if current != generated:
             print(f"{TARGET} is not what the reference produces", file=sys.stderr)
+            report_first_difference(current, generated)
             return 1
         print(f"{len(cases)} cases, current")
         return 0
