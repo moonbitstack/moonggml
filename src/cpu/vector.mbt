@@ -13,18 +13,18 @@ fn dot_f32(
   vector : Bool,
 ) -> Float {
   if vector && n >= 4 {
-    let mut acc = @v128.f32x4_splat(0.0F)
+    let mut acc = @simd.f32x4_splat(0.0F)
     let mut i = 0
     while i + 4 <= n {
-      let va = @v128.v128_load(a, a_at + i * 4)
-      let vb = @v128.v128_load(b, b_at + i * 4)
-      acc = @v128.f32x4_add(acc, @v128.f32x4_mul(va, vb))
+      let va = @simd.v128_load(a, a_at + i * 4)
+      let vb = @simd.v128_load(b, b_at + i * 4)
+      acc = @simd.f32x4_add(acc, @simd.f32x4_mul(va, vb))
       i = i + 4
     }
-    let mut sum = @v128.f32x4_extract_lane(acc, 0) +
-      @v128.f32x4_extract_lane(acc, 1) +
-      @v128.f32x4_extract_lane(acc, 2) +
-      @v128.f32x4_extract_lane(acc, 3)
+    let mut sum = @simd.f32x4_extract_lane(acc, 0) +
+      @simd.f32x4_extract_lane(acc, 1) +
+      @simd.f32x4_extract_lane(acc, 2) +
+      @simd.f32x4_extract_lane(acc, 3)
     while i < n {
       sum = sum +
         @tensor.read_f32_at(a, a_at / 4 + i) *
@@ -58,12 +58,12 @@ fn add_f32(
   if vector && n >= 4 {
     let mut i = 0
     while i + 4 <= n {
-      @v128.v128_store(
+      @simd.v128_store(
         dst,
         d_at + i * 4,
-        @v128.f32x4_add(
-          @v128.v128_load(a, a_at + i * 4),
-          @v128.v128_load(b, b_at + i * 4),
+        @simd.f32x4_add(
+          @simd.v128_load(a, a_at + i * 4),
+          @simd.v128_load(b, b_at + i * 4),
         ),
       )
       i = i + 4
@@ -104,12 +104,12 @@ fn mul_f32(
   if vector && n >= 4 {
     let mut i = 0
     while i + 4 <= n {
-      @v128.v128_store(
+      @simd.v128_store(
         dst,
         d_at + i * 4,
-        @v128.f32x4_mul(
-          @v128.v128_load(a, a_at + i * 4),
-          @v128.v128_load(b, b_at + i * 4),
+        @simd.f32x4_mul(
+          @simd.v128_load(a, a_at + i * 4),
+          @simd.v128_load(b, b_at + i * 4),
         ),
       )
       i = i + 4
@@ -147,13 +147,13 @@ fn scale_f32(
   vector : Bool,
 ) -> Unit {
   if vector && n >= 4 {
-    let v = @v128.f32x4_splat(factor)
+    let v = @simd.f32x4_splat(factor)
     let mut i = 0
     while i + 4 <= n {
-      @v128.v128_store(
+      @simd.v128_store(
         dst,
         d_at + i * 4,
-        @v128.f32x4_mul(@v128.v128_load(src, s_at + i * 4), v),
+        @simd.f32x4_mul(@simd.v128_load(src, s_at + i * 4), v),
       )
       i = i + 4
     }
@@ -186,16 +186,16 @@ fn sum_f32(
   vector : Bool,
 ) -> Double {
   if vector && n >= 4 {
-    let mut acc = @v128.f32x4_splat(0.0F)
+    let mut acc = @simd.f32x4_splat(0.0F)
     let mut i = 0
     while i + 4 <= n {
-      acc = @v128.f32x4_add(acc, @v128.v128_load(image, at + i * 4))
+      acc = @simd.f32x4_add(acc, @simd.v128_load(image, at + i * 4))
       i = i + 4
     }
-    let mut sum = @v128.f32x4_extract_lane(acc, 0).to_double() +
-      @v128.f32x4_extract_lane(acc, 1).to_double() +
-      @v128.f32x4_extract_lane(acc, 2).to_double() +
-      @v128.f32x4_extract_lane(acc, 3).to_double()
+    let mut sum = @simd.f32x4_extract_lane(acc, 0).to_double() +
+      @simd.f32x4_extract_lane(acc, 1).to_double() +
+      @simd.f32x4_extract_lane(acc, 2).to_double() +
+      @simd.f32x4_extract_lane(acc, 3).to_double()
     while i < n {
       sum = sum + @tensor.read_f32_at(image, at / 4 + i).to_double()
       i = i + 1
@@ -219,17 +219,17 @@ fn sum_sq_f32(
   vector : Bool,
 ) -> Double {
   if vector && n >= 4 {
-    let mut acc = @v128.f32x4_splat(0.0F)
+    let mut acc = @simd.f32x4_splat(0.0F)
     let mut i = 0
     while i + 4 <= n {
-      let v = @v128.v128_load(image, at + i * 4)
-      acc = @v128.f32x4_add(acc, @v128.f32x4_mul(v, v))
+      let v = @simd.v128_load(image, at + i * 4)
+      acc = @simd.f32x4_add(acc, @simd.f32x4_mul(v, v))
       i = i + 4
     }
-    let mut sum = @v128.f32x4_extract_lane(acc, 0).to_double() +
-      @v128.f32x4_extract_lane(acc, 1).to_double() +
-      @v128.f32x4_extract_lane(acc, 2).to_double() +
-      @v128.f32x4_extract_lane(acc, 3).to_double()
+    let mut sum = @simd.f32x4_extract_lane(acc, 0).to_double() +
+      @simd.f32x4_extract_lane(acc, 1).to_double() +
+      @simd.f32x4_extract_lane(acc, 2).to_double() +
+      @simd.f32x4_extract_lane(acc, 3).to_double()
     while i < n {
       let v = @tensor.read_f32_at(image, at / 4 + i).to_double()
       sum = sum + v * v

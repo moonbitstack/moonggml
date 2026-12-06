@@ -16,10 +16,14 @@ import {
   "moonbitstack/moonggml/graph",
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/quant",
-  "moonbitlang/core/v128",
+  "moonbitlang/core/simd",
   "moonbitlang/core/math",
 }
 
 import {
   "moonbitstack/moonggml/sched",
 } for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/simd" ],
+)
