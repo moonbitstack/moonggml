@@ -117,11 +117,15 @@
                 <stop offset="0.5" style="stop-color: var(--cyan)" stop-opacity="0.36" />
                 <stop offset="1" style="stop-color: var(--violet)" stop-opacity="0.46" />
               </linearGradient>
-              <linearGradient id="wsheetglow" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" style="stop-color: var(--cyan)" stop-opacity="0.4" />
-                <stop offset="0.55" style="stop-color: var(--violet)" stop-opacity="0.26" />
-                <stop offset="1" style="stop-color: var(--emerald)" stop-opacity="0.34" />
+              <linearGradient id="wform" x1="0.18" y1="0" x2="0.58" y2="1">
+                <stop offset="0" style="stop-color: var(--wafer-hi)" />
+                <stop offset="0.46" style="stop-color: var(--wafer-hi)" stop-opacity="0.18" />
+                <stop offset="1" style="stop-color: var(--wafer-lo)" />
               </linearGradient>
+              <radialGradient id="wbloom" cx="0.3" cy="0.2" r="0.74">
+                <stop offset="0" style="stop-color: var(--wafer-glow)" />
+                <stop offset="1" style="stop-color: var(--wafer-glow)" stop-opacity="0" />
+              </radialGradient>
               <pattern id="wtile" width="59" height="59" patternUnits="userSpaceOnUse" patternTransform="translate(128,152)">
                 <rect x="0.5" y="0.5" width="45" height="45" fill="var(--wafer-tile)" stroke="var(--wafer-line)" stroke-width="0.8" />
                 <rect x="4" y="4" width="4" height="1.4" fill="color-mix(in srgb, var(--gold) 30%, transparent)" />
@@ -137,14 +141,14 @@
               <circle cx="210" cy="204" r="184" fill="var(--wafer-fill)" />
               <rect x="18" y="12" width="384" height="384" fill="url(#wtile)" clip-path="url(#wclip)" />
               <g clip-path="url(#wclip)">
-                <circle cx="210" cy="204" r="158" fill="none" stroke="url(#wfilm)" stroke-width="16" opacity="0.26" />
-                <circle cx="210" cy="204" r="120" fill="none" stroke="url(#wfilm)" stroke-width="10" opacity="0.22" />
-                <circle cx="210" cy="204" r="80" fill="none" stroke="url(#wfilm)" stroke-width="6" opacity="0.2" />
-                <g class="wafer-sheen">
-                  <ellipse cx="244" cy="258" rx="150" ry="40" transform="rotate(38 244 258)" fill="url(#wsheetglow)" opacity="0.34" />
-                  <ellipse cx="188" cy="150" rx="132" ry="26" transform="rotate(-34 188 150)" fill="url(#wsheetglow)" opacity="0.24" />
-                </g>
+                <rect x="18" y="12" width="384" height="384" fill="url(#wform)" />
+                <rect x="18" y="12" width="384" height="384" fill="url(#wbloom)" />
+                <circle class="wafer-jewel" cx="210" cy="204" r="180.6" />
+                <circle class="wafer-step" cx="210" cy="204" r="177.6" />
+                <path class="wafer-glint" d="M29 204 A181 181 0 0 1 210 23" />
               </g>
+
+              <circle class="wafer-contour" cx="210" cy="204" r="184" />
 
               <g class="wafer-field" clip-path="url(#wclip)">
                 <path d="M120 144h14M120 144v14M120 261v-14M120 261h14M298 144h-14M298 144v14M298 261v-14M298 261h-14" />
@@ -195,7 +199,6 @@
                 </g>
               </g>
 
-              <path class="wafer-ring" d="M196 396 L210 368 L224 396 A184 184 0 1 0 196 396 Z" />
             </g>
 
             <g class="wafer-bus" aria-hidden="true">
