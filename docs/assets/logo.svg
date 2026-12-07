@@ -1,30 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moonggml">
   <title>moonggml</title>
   <defs>
-    <radialGradient id="wf-si" cx="34%" cy="28%" r="74%">
-      <stop offset="0%" stop-color="#4b607f"/>
-      <stop offset="52%" stop-color="#233146"/>
-      <stop offset="100%" stop-color="#0f1726"/>
-    </radialGradient>
-    <linearGradient id="wf-film" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="48%" stop-color="#a78bfa"/>
-      <stop offset="100%" stop-color="#2dd4bf"/>
+    <linearGradient id="mg-film" x1="22" y1="112" x2="102" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2b8a78"/>
+      <stop offset="0.38" stop-color="#4da3c4"/>
+      <stop offset="0.7" stop-color="#8474cf"/>
+      <stop offset="1" stop-color="#c398e6"/>
     </linearGradient>
-    <linearGradient id="wf-gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#d97706"/>
+    <linearGradient id="mg-gold" x1="60" y1="46" x2="98" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6e2ab"/>
+      <stop offset="0.5" stop-color="#d9ae59"/>
+      <stop offset="1" stop-color="#8f6820"/>
     </linearGradient>
+    <mask id="mg-cut">
+      <circle cx="62" cy="68" r="47" fill="#fff"/>
+      <circle cx="82" cy="52" r="45" fill="#000"/>
+      <rect x="0" y="99" width="128" height="29" fill="#000"/>
+    </mask>
   </defs>
-  <!-- 300mm SEMI V-notched monocrystalline silicon wafer disc -->
-  <path d="M64 10 A54 54 0 1 1 58.5 117.7 L64 111 L69.5 117.7 A54 54 0 0 1 64 10 Z" fill="url(#wf-si)" stroke="url(#wf-film)" stroke-width="2.6"/>
-  <!-- Silky thin-film oxide interference crescent waves across specular silicon -->
-  <path d="M22 52 C36 26 70 18 98 34 C74 28 44 38 26 66 Z" fill="url(#wf-film)" opacity="0.72"/>
-  <path d="M30 88 C50 104 84 100 104 74 C86 90 56 94 34 78 Z" fill="url(#wf-film)" opacity="0.52"/>
-  <!-- Subtle wafer scribe-line reticle arcs -->
-  <path d="M24 64 H104 M64 22 V102" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1.1"/>
-  <!-- Illuminated 24K gold wire-bonded active tensor die -->
-  <polygon points="64,43 85,64 64,85 43,64" fill="url(#wf-gold)"/>
-  <polygon points="64,51 77,64 64,77 51,64" fill="#111a2b"/>
-  <circle cx="64" cy="64" r="4.2" fill="#fde047"/>
+  <g transform="translate(-7.3 -5) scale(1.15)">
+    <rect width="128" height="128" fill="url(#mg-film)" mask="url(#mg-cut)"/>
+    <rect x="61" y="50" width="34" height="34" fill="url(#mg-gold)"/>
+    <rect x="70" y="59" width="16" height="16" fill="#16233a"/>
+  </g>
 </svg>
