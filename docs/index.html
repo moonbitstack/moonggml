@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>moonggml</title>
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/theme.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <img src="./assets/logo.svg" alt="moonggml" />
+        <span>moonggml</span>
+      </a>
+      <div class="controls">
+        <button class="pill" data-theme-btn="system" data-zh="跟随系统" data-en="System">跟随系统</button>
+        <button class="pill" data-theme-btn="light" data-zh="浅色" data-en="Light">浅色</button>
+        <button class="pill" data-theme-btn="dark" data-zh="暗色" data-en="Dark">暗色</button>
+        <button class="pill" data-theme-btn="scheduled" data-zh="定时" data-en="Scheduled">定时</button>
+        <button class="pill" data-lang-btn="zh">中文</button>
+        <button class="pill" data-lang-btn="en">EN</button>
+      </div>
+    </header>
+
+    <section class="wafer-hero">
+      <div>
+        <h1>moonggml</h1>
+        <p data-zh="纯 MoonBit 张量与量化计算内核：F32/F16/Q8_0/Q4_K 量化、块级矩阵乘、计算图执行、SIMD 加速与 GGUF 解析。" data-en="Pure MoonBit tensor & quantization kernel: F32/F16/Q8_0/Q4_K, tiled matmul, compute graph, SIMD, and GGUF.">纯 MoonBit 张量与量化计算内核：F32/F16/Q8_0/Q4_K 量化、块级矩阵乘、计算图执行、SIMD 加速与 GGUF 解析。</p>
+        <div class="stats">
+          <span class="stat"><span data-zh="版本：" data-en="Version: ">版本：</span><strong id="mod-version">-</strong></span>
+          <span class="stat"><span data-zh="子包：" data-en="Packages: ">子包：</span><strong id="pkg-count">-</strong></span>
+          <span class="stat"><span data-zh="公开项：" data-en="API: ">公开项：</span><strong id="api-count">-</strong></span>
+        </div>
+      </div>
+      <div class="die-panel">
+        <strong data-zh="12 英寸晶圆 Die 阵列（点击检视量化 Tile）" data-en="Silicon Wafer Die Map (Click Tile)">12 英寸晶圆 Die 阵列（点击检视量化 Tile）</strong>
+        <div class="die-grid">
+          <button class="die active" data-die="F32">F32</button>
+          <button class="die" data-die="F16">F16</button>
+          <button class="die" data-die="Q8_0">Q8_0</button>
+          <button class="die" data-die="Q4_K">Q4_K</button>
+        </div>
+        <div id="die-info" style="font-size:12px;color:#94a3b8;">F32: 32-bit IEEE float · full precision reference die</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3 data-zh="分块矩阵乘与量化" data-en="Tiled Matmul & Quant">分块矩阵乘与量化</h3>
+        <p data-zh="针对 Q4_K / Q8_0 / F16 块结构的零分配内积与分块累加内核。" data-en="Zero-alloc block dot-product and tiled matmul over Q4_K, Q8_0, and F16.">针对 Q4_K / Q8_0 / F16 块结构的零分配内积与分块累加内核。</p>
+      </article>
+      <article class="card">
+        <h3 data-zh="计算图与算子调度" data-en="Compute Graph">计算图与算子调度</h3>
+        <p data-zh="拓扑调度 RoPE、RMSNorm、SiLU、Softmax 与 KV-Cache 张量视图。" data-en="Graph scheduler for RoPE, RMSNorm, SiLU, Softmax, and KV-cache views.">拓扑调度 RoPE、RMSNorm、SiLU、Softmax 与 KV-Cache 张量视图。</p>
+      </article>
+      <article class="card">
+        <h3 data-zh="四目标同构验证" data-en="4-Target Parity">四目标同构验证</h3>
+        <p data-zh="核心算子在 wasm、wasm-gc、js 与 native 上产出逐比特一致的基准结果。" data-en="Identical tensor kernels verified across wasm, wasm-gc, js, and native.">核心算子在 wasm、wasm-gc、js 与 native 上产出逐比特一致的基准结果。</p>
+      </article>
+    </section>
+
+    <section class="api-box">
+      <h2 style="margin-top:0;" data-zh="API 索引" data-en="API Reference">API 索引</h2>
+      <div class="api-controls">
+        <input id="api-search" class="api-search" type="search" placeholder="Filter symbols..." />
+      </div>
+      <div id="api-list" class="api-list"></div>
+    </section>
+  </div>
+  <script>
+    window.initWorkshop = () => {
+      const info = document.getElementById("die-info");
+      const notes = {
+        F32: "F32: 32-bit IEEE float · full precision reference die",
+        F16: "F16: 16-bit half float · 2x bandwidth compaction",
+        Q8_0: "Q8_0: 32-elem block scale + int8 weights · near-lossless",
+        Q4_K: "Q4_K: super-block 4-bit quantization · 6.4x footprint reduction",
+      };
+      document.querySelectorAll("[data-die]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-die]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (info) info.textContent = notes[btn.dataset.die] || "";
+        });
+      });
+    };
+  </script>
+  <script src="./scripts/site.js"></script>
+</body>
+</html>

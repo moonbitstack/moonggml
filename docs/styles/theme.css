@@ -1,0 +1,99 @@
+/* Cleanroom Silicon Wafer & Lithography Iridescence Theme */
+:root {
+  --bg: #e8edf2;
+  --surface: #f4f7fa;
+  --wafer: #1a2433;
+  --ink: #0f172a;
+  --muted: #475569;
+  --bus: #94a3b8;
+  --trace: #0284c7;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+}
+
+:root[data-resolved-theme="dark"] {
+  --bg: #080d14;
+  --surface: #0f1723;
+  --wafer: #0b1320;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --bus: #29384d;
+  --trace: #38bdf8;
+  --accent: #22d3ee;
+  --accent-ink: #080d14;
+}
+
+* { box-sizing: border-box; }
+html, button, input, textarea, select { font-variant-ligatures: no-contextual; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.55; overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bus); border-radius: 4px; }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--bus) var(--bg); }
+}
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 18px 64px; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 16px; border: 1px solid var(--bus); border-radius: 10px;
+  background: var(--surface);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-weight: 700; letter-spacing: 0.04em; }
+.brand img { width: 34px; height: 34px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  border: 1px solid var(--bus); background: var(--bg); color: var(--ink);
+  border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.pill[aria-pressed="true"], .pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.wafer-hero {
+  margin-top: 22px; padding: 28px; border: 1px solid var(--bus); border-radius: 14px;
+  background: var(--surface);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 24px; align-items: center;
+}
+.wafer-hero h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; }
+.wafer-hero p { margin: 0 0 16px; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { padding: 6px 12px; border: 1px solid var(--bus); border-radius: 6px; background: var(--bg); font-size: 13px; }
+
+.die-panel {
+  padding: 18px; border-radius: 14px; background: var(--wafer); color: #e2e8f0;
+  border: 1px solid #334155; text-align: center;
+}
+.die-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  max-width: 240px; margin: 12px auto;
+}
+.die {
+  padding: 10px 4px; font-size: 11px; font-weight: 700; border-radius: 4px; cursor: pointer;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(168, 85, 247, 0.24));
+  border: 1px solid rgba(148, 163, 184, 0.45); color: #f8fafc;
+}
+.die.active { border-color: #22d3ee; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35); }
+
+.grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card {
+  min-width: 0; padding: 18px; border: 1px solid var(--bus); border-top: 2px solid var(--trace);
+  border-radius: 10px; background: var(--surface);
+}
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.api-box { margin-top: 20px; padding: 20px; border: 1px solid var(--bus); border-radius: 10px; background: var(--surface); }
+.api-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.api-search { flex: 1 1 220px; min-width: 0; padding: 8px 12px; border: 1px solid var(--bus); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.api-list { display: grid; gap: 8px; }
+.api-item { min-width: 0; padding: 10px 12px; border: 1px solid var(--bus); border-radius: 6px; background: var(--bg); font-size: 13px; }
+.api-kind { font-weight: 700; color: var(--trace); margin-right: 8px; }
+pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (width <= 760px) {
+  .wafer-hero { grid-template-columns: 1fr; }
+}

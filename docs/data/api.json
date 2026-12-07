@@ -1,0 +1,642 @@
+{
+  "module": "moonbitstack/moonggml",
+  "version": "0.1.0",
+  "description": "Tensors, computation graphs and the CPU backend that runs them, for MoonBit.",
+  "packages": [
+    {
+      "name": "moonbitstack/moonggml/backend",
+      "items": [
+        {
+          "kind": "struct",
+          "sig": "Slice {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Slice::backend(Self) -> &Backend"
+        },
+        {
+          "kind": "fn",
+          "sig": "Slice::contains(Self, Int32) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Slice::first(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Slice::last(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Slice::len(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Slice::new(backend~ : &Backend, first~ : Int32, last~ : Int32) -> Self"
+        },
+        {
+          "kind": "trait",
+          "sig": "Backend {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moonggml/cpu",
+      "items": [
+        {
+          "kind": "let",
+          "sig": "cpu : Cpu"
+        },
+        {
+          "kind": "struct",
+          "sig": "Cpu {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cpu::new(vector? : Bool) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cpu::vector(Self) -> Bool"
+        },
+        {
+          "kind": "impl",
+          "sig": "@backend.Backend for Cpu"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moonggml/graph",
+      "items": [
+        {
+          "kind": "let",
+          "sig": "rope : Rope"
+        },
+        {
+          "kind": "struct",
+          "sig": "Ctx {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::add(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::argmax(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::cont(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::cpy(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::gelu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::get_rows(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::graph(Self) -> Graph"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::input(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::permute(Self, @tensor.Tensor, axes~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::reshape(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::rms_norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::rope(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::scale(Self, @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::silu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::soft_max(Self, @tensor.Tensor, mask? : @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::swiglu(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::transpose(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::view(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Ctx::zeros(Self, dtype~ : @tensor.Dtype, ne~ : Array[Int32], name? : String) -> @tensor.Tensor raise @tensor.Refused"
+        },
+        {
+          "kind": "struct",
+          "sig": "Graph {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::inputs(Self) -> Array[@tensor.Tensor]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::len(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::node(Self, Int32) -> Node raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::nodes(Self) -> Array[Node]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::outputs(Self) -> Array[@tensor.Tensor]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::summary(Self) -> String"
+        },
+        {
+          "kind": "struct",
+          "sig": "Node {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Node::dst(Self) -> @tensor.Tensor"
+        },
+        {
+          "kind": "fn",
+          "sig": "Node::new(op~ : Op, src~ : Array[@tensor.Tensor], dst~ : @tensor.Tensor) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Node::op(Self) -> Op"
+        },
+        {
+          "kind": "fn",
+          "sig": "Node::src(Self) -> Array[@tensor.Tensor]"
+        },
+        {
+          "kind": "enum",
+          "sig": "Op {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Op::name(Self) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "Op::out_dtype(Self, Array[@tensor.Dtype]) -> @tensor.Dtype"
+        },
+        {
+          "kind": "struct",
+          "sig": "Rope {"
+        },
+        {
+          "kind": "enum",
+          "sig": "RopeMode {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moonggml",
+      "items": []
+    },
+    {
+      "name": "moonbitstack/moonggml/plan",
+      "items": [
+        {
+          "kind": "let",
+          "sig": "fresh : Fresh"
+        },
+        {
+          "kind": "struct",
+          "sig": "Fresh {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Fresh::new(align? : Int32) -> Self raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Fresh::plan(Self, graph~ : @graph.Graph) -> Plan"
+        },
+        {
+          "kind": "impl",
+          "sig": "Planner for Fresh"
+        },
+        {
+          "kind": "struct",
+          "sig": "Passes {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Passes::len(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Passes::none() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Passes::of(list~ : Array[&Pass]) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Passes::run(Self, graph~ : @graph.Graph) -> @graph.Graph"
+        },
+        {
+          "kind": "struct",
+          "sig": "Plan {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Plan::new(slots~ : Array[Slot]) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Plan::peak_bytes(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Plan::slots(Self) -> Array[Slot]"
+        },
+        {
+          "kind": "impl",
+          "sig": "Show for Plan"
+        },
+        {
+          "kind": "struct",
+          "sig": "Slot {"
+        },
+        {
+          "kind": "trait",
+          "sig": "Pass {"
+        },
+        {
+          "kind": "trait",
+          "sig": "Planner {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moonggml/quant",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "dequantize_into(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Float], dst_index? : Int32, n~ : Int32) -> Unit raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "dequantize_into_image(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Byte], dst_index? : Int32, n~ : Int32) -> Unit raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "dequantize_row(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, n~ : Int32) -> Array[Float] raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "quantize_into(dtype~ : @tensor.Dtype, values~ : ArrayView[Float], image~ : FixedArray[Byte], offset? : Int32) -> Unit raise @tensor.Refused"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moonggml/sched",
+      "items": [
+        {
+          "kind": "struct",
+          "sig": "Sched {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::backends(Self) -> Array[&@backend.Backend]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::compute(Self, graph~ : @graph.Graph) -> Unit raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::fresh(backends~ : Array[&@backend.Backend]) -> Self raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::new(backends~ : Array[&@backend.Backend], planner~ : &@plan.Planner) -> Self raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::plan(Self) -> @plan.Plan?"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::reserve(Self, graph~ : @graph.Graph) -> @plan.Plan raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::set_tensor_backend(Self, tensor~ : @tensor.Tensor, backend~ : &@backend.Backend) -> Unit raise @tensor.Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Sched::split(Self, graph~ : @graph.Graph) -> Array[@backend.Slice] raise @tensor.Refused"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moonggml/tensor",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "bf16_to_f32(Int32) -> Float"
+        },
+        {
+          "kind": "fn",
+          "sig": "f16_to_f32(Int32) -> Float"
+        },
+        {
+          "kind": "fn",
+          "sig": "f32_to_bf16_bits(Float) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "f32_to_f16_bits(Float) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_f16(FixedArray[Byte], Int32) -> Float"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_f32_at(FixedArray[Byte], Int32) -> Float"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_i32_at(FixedArray[Byte], Int32) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_i8(FixedArray[Byte], Int32) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_u16_le(FixedArray[Byte], Int32) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_u32_le(FixedArray[Byte], Int32) -> UInt32"
+        },
+        {
+          "kind": "fn",
+          "sig": "read_u8(FixedArray[Byte], Int32) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "write_f32_at(FixedArray[Byte], Int32, Float) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "write_i32_at(FixedArray[Byte], Int32, Int32) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "write_u16_le(FixedArray[Byte], Int32, Int32) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "write_u32_le(FixedArray[Byte], Int32, UInt32) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "write_u8(FixedArray[Byte], Int32, Int32) -> Unit"
+        },
+        {
+          "kind": "suberror",
+          "sig": "Refused {"
+        },
+        {
+          "kind": "impl",
+          "sig": "Show for Refused"
+        },
+        {
+          "kind": "enum",
+          "sig": "Dtype {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::block_bytes(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::block_size(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::code(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::is_float(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::is_quantized(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::of(Int32) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Dtype::row_bytes(Self, Int32) -> Int32 raise Refused"
+        },
+        {
+          "kind": "impl",
+          "sig": "Show for Dtype"
+        },
+        {
+          "kind": "struct",
+          "sig": "HostStorage {"
+        },
+        {
+          "kind": "fn",
+          "sig": "HostStorage::bytes(Self) -> Bytes"
+        },
+        {
+          "kind": "fn",
+          "sig": "HostStorage::image(Self) -> FixedArray[Byte]"
+        },
+        {
+          "kind": "fn",
+          "sig": "HostStorage::new(byte_len~ : Int32) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "HostStorage::of_bytes(bytes~ : Bytes) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "HostStorage::of_image(image~ : FixedArray[Byte]) -> Self"
+        },
+        {
+          "kind": "impl",
+          "sig": "Storage for HostStorage"
+        },
+        {
+          "kind": "struct",
+          "sig": "Tensor {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::byte_len(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::bytes(Self) -> Bytes raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::clear_storage(Self) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::dtype(Self) -> Dtype"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::f32_at(Self, Int32) -> Float raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::from_f32(ne~ : Array[Int32], data~ : Array[Float], name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::from_f32_bits(ne~ : Array[Int32], bits~ : Array[Int32], name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::from_i32(ne~ : Array[Int32], data~ : Array[Int32], name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::image(Self) -> FixedArray[Byte] raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::is_contiguous(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::is_quantized(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::n_elements(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::name(Self) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::nb(Self) -> Array[Int32]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::ne(Self) -> Array[Int32]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::new(dtype~ : Dtype, ne~ : Array[Int32], name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::of_bytes(dtype~ : Dtype, ne~ : Array[Int32], bytes~ : Bytes, name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::of_image(dtype~ : Dtype, ne~ : Array[Int32], image~ : FixedArray[Byte], name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::set_storage(Self, &Storage) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::shape_text(Self) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::storage(Self) -> &Storage?"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::to_f32(Self) -> Array[Float] raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::to_i32(Self) -> Array[Int32] raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::with_name(Self, name~ : String) -> Self raise Refused"
+        },
+        {
+          "kind": "fn",
+          "sig": "Tensor::with_storage(dtype~ : Dtype, ne~ : Array[Int32], storage~ : &Storage, name? : String) -> Self raise Refused"
+        },
+        {
+          "kind": "impl",
+          "sig": "@debug.Debug for Tensor"
+        },
+        {
+          "kind": "trait",
+          "sig": "Storage {"
+        }
+      ]
+    }
+  ]
+}
