@@ -6,11 +6,13 @@
 import html
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "docs" / "api.template.html"
 OUT = ROOT / "docs" / "api.html"
 INDEX = ROOT / "docs" / "index.html"
+CORPUS = ROOT / "src" / "internal" / "corpus" / "corpus_data.mbt"
 
 DECL_SRC = re.compile(
     r"^pub(?:\([a-z]+\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
@@ -23,6 +25,14 @@ def read_meta():
     name = re.search(r'^name\s*=\s*"([^"]+)"', mod, re.M).group(1)
     ver = re.search(r'^version\s*=\s*"([^"]+)"', mod, re.M).group(1)
     return name, ver
+
+
+def read_case_count():
+    if not CORPUS.exists():
+        return None
+    head = CORPUS.read_text(encoding="utf-8")[:2000]
+    found = re.search(r"^//\s*(\d+)\s+cases\.", head, re.M)
+    return int(found.group(1)) if found else None
 
 
 def collect_docs(folder: pathlib.Path):
@@ -90,8 +100,10 @@ def main():
         packages.append((pkg_name, slug, entries, docs))
 
     total_items = sum(len(e) for _, _, e, _ in packages)
-    nav_html = "\n        ".join(
-        f'<a href="#{slug}">{html.escape(pkg_name.split("moonbitstack/")[-1])} <small>({len(entries)})</small></a>'
+    nav_html = "\n".join(
+        "          <li>"
+        f'<a href="#{slug}">{html.escape(pkg_name.split("moonbitstack/moonggml")[-1].strip("/") or "moonggml")}'
+        f'</a></li>'
         for pkg_name, slug, entries, _ in packages
     )
 
@@ -101,15 +113,18 @@ def main():
         for item in entries:
             sig = html.escape("\n".join(item["lines"]), quote=False)
             doc = docs.get(item["key"], "")
-            doc_html = f'\n            <p class="decl-doc">{html.escape(doc, quote=False)}</p>' if doc else ""
+            doc_html = f'\n          <p class="decl-doc">{html.escape(doc, quote=False)}</p>' if doc else ""
             rows.append(
-                f'          <div class="decl-row">\n'
-                f'            <pre class="decl-sig" data-nocheck>{sig}</pre>{doc_html}\n'
-                f"          </div>"
+                "        <div class=\"decl\">\n"
+                f'          <pre class="decl-sig" data-nocheck>{sig}</pre>{doc_html}\n'
+                "        </div>"
             )
         sec_parts.append(
-            f'        <section class="si-sec" data-pkg="{html.escape(pkg_name)}" id="{slug}">\n'
-            f'          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">{html.escape(pkg_name)}</h2><span class="reticle-code" style="margin:0">{len(entries)} items</span></div>\n'
+            f'        <section class="pkg" id="{slug}" data-pkg="{html.escape(pkg_name)}">\n'
+            '          <div class="pkg-hd">\n'
+            f'            <h2>{html.escape(pkg_name.split("moonbitstack/moonggml")[-1].strip("/") or "moonggml")}</h2>\n'
+            f'            <span class="n">{len(entries)} declarations</span>\n'
+            "          </div>\n"
             + "\n".join(rows)
             + "\n        </section>"
         )
@@ -122,16 +137,36 @@ def main():
         .replace("<!-- PKG_NAV -->", nav_html)
         .replace("<!-- GENERATED_API -->", "\n".join(sec_parts))
     )
+
+    # Every public item the compiler wrote down has to be on the page.
+    missing = [item["key"] for _, _, entries, _ in packages for item in entries if item["key"] not in out]
+    row_count = out.count('<div class="decl">')
+    if missing or row_count != total_items:
+        print(f"api.html is incomplete: {len(missing)} missing, {row_count}/{total_items} rows", file=sys.stderr)
+        for key in missing[:10]:
+            print(f"  missing {key}", file=sys.stderr)
+        return 1
+
     OUT.write_text(out, encoding="utf-8", newline="\n")
 
+    cases = read_case_count()
     if INDEX.exists():
         idx = INDEX.read_text(encoding="utf-8")
-        idx = re.sub(r'(<strong id="m-ver">)[^<]+(</strong>)', rf"\g<1>v{version}\2", idx)
-        idx = re.sub(r'(<strong id="m-pkgs">)[^<]+(</strong>)', rf"\g<1>{len(packages)}\2", idx)
+        idx = re.sub(r'(<dd id="m-ver">)[^<]+(</dd>)', rf"\g<1>v{version}\2", idx)
+        idx = re.sub(r'(<dd id="m-pkgs">)[^<]+(</dd>)', rf"\g<1>{len(packages)}\2", idx)
+        if cases is not None:
+            idx = re.sub(
+                r'(<dd id="m-cases">)[^<]*(</dd>)',
+                rf"\g<1>{cases}<small> × 2</small>\2",
+                idx,
+            )
         INDEX.write_text(idx, encoding="utf-8", newline="\n")
 
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(packages)} packages, {total_items} declarations)")
+    print(
+        f"wrote {OUT.relative_to(ROOT)} ({len(packages)} packages, {total_items} declarations, {cases} cases)"
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

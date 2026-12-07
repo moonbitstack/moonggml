@@ -3,119 +3,335 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Process Manual — moonggml</title>
-  <meta name="description" content="Verified MoonBit usage guide for moonggml: computation graphs, schedulers, block quantization, and RoPE rotary embeddings." />
+  <title>Process manual — moonggml</title>
+  <meta name="description" content="A progressive guide to moonggml: tensors, graphs, memory plans, block formats, rotary embeddings and the CPU backend, with every snippet compiled in CI." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles/wafer.css" />
   <script src="./scripts/wafer.js"></script>
 </head>
 <body>
-  <header class="litho-bar">
-    <div class="litho-bar-inner">
-      <a class="si-brand" href="./" aria-label="moonggml home">
-        <img src="./assets/logo.svg" alt="" width="29" height="29" />
-        <span class="si-brand-word">moonggml</span>
-        <span class="si-lot-tag">300MM · &lt;100&gt; SI</span>
+  <div class="rail rail-l" aria-hidden="true"></div>
+  <div class="rail rail-r" aria-hidden="true">
+    <div class="rail-stage"><span class="rail-pad"></span></div>
+    <span class="rail-read" id="rail-read">000 / 100</span>
+  </div>
+
+  <header class="leadframe">
+    <div class="shell leadframe-in">
+      <a class="brand" href="./" aria-label="moonggml home">
+        <img src="./assets/logo.svg" alt="" width="30" height="30" />
+        <span class="brand-words">
+          <span class="brand-name">moonggml</span>
+          <span class="brand-sub">silicon tensors</span>
+        </span>
       </a>
-      <nav class="si-nav" aria-label="Primary">
-        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
-        <a href="./guide.html" aria-current="page" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
-        <a href="./api.html" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./"><span class="idx">01</span><span data-en="Reticle" data-zh="晶圆图谱">Reticle</span></a>
+        <a href="./guide.html" aria-current="page"><span class="idx">02</span><span data-en="Manual" data-zh="工艺手册">Manual</span></a>
+        <a href="./api.html"><span class="idx">03</span><span data-en="Die Spec" data-zh="接口规格">Die Spec</span></a>
       </nav>
-      <div class="si-ctls">
-        <button class="si-btn" id="si-theme-trigger" type="button" aria-label="Substrate mode">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><polygon points="8,4.2 11.8,8 8,11.8 4.2,8" fill="currentColor"/></svg>
-          <span id="si-theme-label">Auto</span>
+      <div class="ctls">
+        <button class="ctl" id="theme-trigger" type="button" aria-expanded="false" aria-controls="theme-pop" aria-label="Substrate">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 2 A6 6 0 0 1 8 14 Z" fill="currentColor"/></svg>
+          <span id="theme-label">Auto</span>
         </button>
-        <div class="si-pop" id="si-pop" role="dialog" aria-label="Theme and timezone">
-          <div class="si-pop-lbl" data-en="Substrate" data-zh="基底四态">Substrate</div>
-          <div class="si-pop-grid">
-            <button class="si-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
-            <button class="si-opt" type="button" data-theme-opt="light" data-en="Quartz" data-zh="石英掩膜">Quartz</button>
-            <button class="si-opt" type="button" data-theme-opt="dark" data-en="Silicon" data-zh="镜面单晶">Silicon</button>
-            <button class="si-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="定时切换">Timed</button>
+        <div class="pop" id="theme-pop">
+          <div class="pop-lbl" data-en="Substrate" data-zh="基底">Substrate</div>
+          <div class="pop-grid">
+            <button class="opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="opt" type="button" data-theme-opt="light" data-en="Quartz" data-zh="熔融石英">Quartz</button>
+            <button class="opt" type="button" data-theme-opt="dark" data-en="Silicon" data-zh="镜面硅">Silicon</button>
+            <button class="opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="定时">Timed</button>
           </div>
-          <div class="si-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
-          <select class="si-tz" id="si-tz" aria-label="Timezone"></select>
+          <div class="pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="tz" id="tz" aria-label="Timezone"></select>
         </div>
-        <button class="si-btn" id="lang-toggle" type="button">中文</button>
-        <a class="si-btn" href="https://github.com/moonbitstack/moonggml" aria-label="GitHub repository" title="GitHub">
+        <button class="ctl" id="lang-toggle" type="button">中文</button>
+        <a class="ctl" href="https://github.com/moonbitstack/moonggml" aria-label="GitHub repository" title="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="reticle-sheet">
-    <section class="si-sec">
-      <span class="reticle-code" data-en="CI-VERIFIED SILICON RECIPES" data-zh="CI 实测编译与执行手册">CI-VERIFIED SILICON RECIPES</span>
-      <h1 style="margin:0 0 0.45rem;font-size:2rem;font-family:var(--font-display)" data-en="Tensor &amp; Graph Process Manual" data-zh="张量量化与计算图工艺手册">Tensor &amp; Graph Process Manual</h1>
-      <p style="margin:0;color:var(--si-ink-soft)" data-en="Every MoonBit block below is compiled and executed with --deny-warn by scripts/check_snippets.py." data-zh="以下每段 MoonBit 代码均由 scripts/check_snippets.py 在 CI 中开启 --deny-warn 编译并执行断言。">Every MoonBit block below is compiled and executed with <code>--deny-warn</code> by <code>scripts/check_snippets.py</code>.</p>
-    </section>
+  <main class="shell field">
+    <div class="page-head">
+      <span class="maskcode" data-en="Process manual · step 02" data-zh="工艺手册 · 第 02 步">Process manual · step 02</span>
+      <h1 data-en="From a shape to a finished run" data-zh="从一个形状到一次完整执行">From a shape to a finished run</h1>
+      <p data-en="Eight steps, in the order the library is built. Every MoonBit block below is compiled and executed by scripts/check_snippets.py in CI, and every output line is the real one." data-zh="八个步骤，按库本身的构造顺序排列。以下每一段 MoonBit 代码都在 CI 中由 scripts/check_snippets.py 编译并执行，每一行输出都是真实结果。">Eight steps, in the order the library is built. Every MoonBit block below is compiled and executed by <code>scripts/check_snippets.py</code> in CI, and every output line is the real one.</p>
+      <div class="meta">
+        <span data-en="8 steps" data-zh="8 个步骤">8 steps</span>
+        <span data-en="MoonBit 1.0" data-zh="MoonBit 1.0">MoonBit 1.0</span>
+        <span data-en="4 targets" data-zh="四个目标">4 targets</span>
+      </div>
+    </div>
 
-    <div class="si-doc-grid">
-      <aside class="si-toc" aria-label="Sections">
-        <h4 data-en="Process Steps" data-zh="工艺章节">Process Steps</h4>
-        <a href="#g-graph" data-en="Graph &amp; Schedule" data-zh="建图、内存规划与计算">Graph &amp; Schedule</a>
-        <a href="#g-quant" data-en="Block Quantization" data-zh="块量化封装与解包">Block Quantization</a>
-        <a href="#g-rope" data-en="Rotary Embeddings" data-zh="RoPE 旋转位置编码">Rotary Embeddings</a>
+    <div class="doc-grid">
+      <aside class="toc" aria-label="Steps">
+        <h2 data-en="Process steps" data-zh="工艺步骤">Process steps</h2>
+        <ol>
+          <li><a href="#g-install" data-en="Install and import" data-zh="安装与导入">Install and import</a></li>
+          <li><a href="#g-tensor" data-en="A tensor is four axes" data-zh="张量是四根轴">A tensor is four axes</a></li>
+          <li><a href="#g-graph" data-en="Build the graph" data-zh="建图">Build the graph</a></li>
+          <li><a href="#g-run" data-en="Reserve, then run" data-zh="先预留，再执行">Reserve, then run</a></li>
+          <li><a href="#g-blocks" data-en="Weights in blocks" data-zh="量化块权重">Weights in blocks</a></li>
+          <li><a href="#g-rope" data-en="Rotation by position" data-zh="按位置旋转">Rotation by position</a></li>
+          <li><a href="#g-paths" data-en="Two arithmetic paths" data-zh="两条算术路径">Two arithmetic paths</a></li>
+          <li><a href="#g-extend" data-en="Open seams" data-zh="开放的接缝">Open seams</a></li>
+        </ol>
+        <p class="toc-note" data-en="Outputs below come from the js target. The arithmetic is the same on wasm, wasm-gc and native." data-zh="以下输出取自 js 目标。wasm、wasm-gc 与 native 上的算术结果相同。">Outputs below come from the js target. The arithmetic is the same on wasm, wasm-gc and native.</p>
       </aside>
 
-      <div>
-        <article class="si-sec" id="g-graph">
-          <span class="reticle-code">STEP 01</span>
-          <h2 data-en="Building, Reserving &amp; Running a Transformer Subgraph" data-zh="构建、规划并执行计算图">Building, Reserving &amp; Running a Transformer Subgraph</h2>
-          <p data-en="Ctx records immutable tensor steps; Sched::reserve assigns peak-planned buffers and Sched::compute dispatches slices to @cpu.cpu." data-zh="Ctx 记录带形状校验的计算节点，Sched::reserve 完成内存规划，Sched::compute 将分片交由 @cpu.cpu 执行。"><code>Ctx</code> records shape-checked steps; <code>Sched::reserve</code> assigns buffers and <code>Sched::compute</code> runs slices on <code>@cpu.cpu</code>.</p>
-          <pre class="litho-pre" style="margin-bottom:0.8rem" data-nocheck>moon add moonbitstack/moonggml</pre>
-          <pre class="litho-pre" data-lang="mbt">let ctx = @graph.Ctx::new()
-let w = @tensor.Tensor::from_f32(ne = [3, 2], data = [1.0, 0.0, 0.0, 0.0, 1.0, 1.0])
-let x = @tensor.Tensor::from_f32(ne = [3, 2], data = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
-let out = ctx.silu(ctx.rms_norm(ctx.mul_mat(ctx.input(w), ctx.input(x))))
+      <div class="doc-body">
+        <article class="step" id="g-install">
+          <div class="step-hd">
+            <span class="step-no">01</span>
+            <h2 data-en="Install and import" data-zh="安装与导入">Install and import</h2>
+            <span class="tag" data-en="moon add" data-zh="moon add">moon add</span>
+          </div>
+          <p data-en="The library is one module with eight packages. Import the ones a program uses; each is public on its own." data-zh="这个库是一个模块、八个包。按需导入，每个包都可以独立使用。">The library is one module with eight packages. Import the ones a program uses; each is public on its own.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span data-en="shell" data-zh="终端">shell</span><span>01</span></div>
+            <pre data-nocheck>moon add moonbitstack/moonggml</pre>
+          </div>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span data-en="moon.pkg" data-zh="moon.pkg">moon.pkg</span><span>02</span></div>
+            <pre data-nocheck>import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/quant",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/plan",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/cpu",
+  "moonbitstack/moonggml/sched",
+}</pre>
+          </div>
+        </article>
+
+        <article class="step" id="g-tensor">
+          <div class="step-hd">
+            <span class="step-no">02</span>
+            <h2 data-en="A tensor is four axes and a walk" data-zh="张量：四根轴与走法">A tensor is four axes and a walk</h2>
+            <span class="tag" data-en="tensor" data-zh="张量">tensor</span>
+          </div>
+          <p data-en="A shape is padded to four dimensions, and the strides are written in bytes. A quantised tensor walks in blocks, so a row of 256 four-bit values occupies 144 bytes rather than 128." data-zh="形状统一补齐到四维，步长以字节计。量化张量按块行走，因此 256 个四比特值的一行占 144 字节，而不是 128。">A shape is padded to four dimensions, and the strides are written in bytes. A quantised tensor walks in blocks, so a row of 256 four-bit values occupies 144 bytes rather than 128.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>tensor.mbt</span><span>03</span></div>
+            <pre data-lang="mbt">let t = @tensor.Tensor::from_f32(ne=[2, 3], data=[1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+assert_eq(t.shape_text(), "2x3")
+assert_eq(t.n_elements(), 6)
+assert_eq(t.byte_len(), 24)
+assert_eq(t.ne().length(), 4)
+
+let block = @tensor.Tensor::new(dtype=@tensor.Q4_K, ne=[256, 1])
+assert_eq(block.byte_len(), 144)</pre>
+            <div class="out"><code>2x3 · 6 elements · 24 bytes · ne [2, 3, 1, 1] · nb [4, 8, 24, 24]
+Q4_K row of 256: 144 bytes</code></div>
+          </div>
+          <p class="note" data-en="A row that does not fill a whole block is refused when the tensor is built, not when a kernel meets it." data-zh="无法填满整块的行在构造张量时即被拒绝，而不是等内核遇到它。"><b data-en="Early refusal." data-zh="尽早拒绝。">Early refusal.</b> A row that does not fill a whole block is refused when the tensor is built, not when a kernel meets it.</p>
+        </article>
+
+        <article class="step" id="g-graph">
+          <div class="step-hd">
+            <span class="step-no">03</span>
+            <h2 data-en="Build the graph, not the numbers" data-zh="建的是图，不是数字">Build the graph, not the numbers</h2>
+            <span class="tag" data-en="graph" data-zh="计算图">graph</span>
+          </div>
+          <p data-en="Every method appends a step and returns a new value. Nothing runs yet, and a shape that does not line up stops the build." data-zh="每个方法追加一个节点并返回新的值。此时还没有任何计算发生；形状对不上，建图就停下。">Every method appends a step and returns a new value. Nothing runs yet, and a shape that does not line up stops the build.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>graph.mbt</span><span>04</span></div>
+            <pre data-lang="mbt">let ctx = @graph.Ctx::new()
+let w = @tensor.Tensor::from_f32(ne=[3, 2], data=[1.0, 0.0, 0.0, 0.0, 1.0, 1.0])
+let x = @tensor.Tensor::from_f32(ne=[3, 2], data=[1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+let weight = ctx.input(w)
+let input = ctx.input(x)
+let out = ctx.silu(ctx.rms_norm(ctx.mul_mat(weight, input)))
 let _ = ctx.output(out)
 
-let backend : &amp;@backend.Backend = @cpu.cpu
-let sched = @sched.Sched::fresh(backends = [backend])
-let plan = sched.reserve(graph = ctx.graph())
-sched.compute(graph = ctx.graph())
+assert_eq(ctx.graph().summary(), "mul_mat -> rms_norm -> silu")
 assert_eq(out.shape_text(), "2x2")
-assert_eq(Show::to_string(plan), "3 buffers, 32 bytes at peak")</pre>
+assert_eq(out.byte_len(), 16)
+
+let too_wide = @tensor.Tensor::from_f32(ne=[4, 2], data=[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0])
+let refused = try {
+  let _ = ctx.mul_mat(weight, too_wide)
+  false
+} catch {
+  _ => true
+}
+assert_eq(refused, true)</pre>
+            <div class="out"><code>mul_mat -> rms_norm -> silu
+2x2 · 16 bytes
+refused: mul_mat needs the same inner length; 3x2 and 4x2 differ</code></div>
+          </div>
         </article>
 
-        <article class="si-sec" id="g-quant">
-          <span class="reticle-code">STEP 02</span>
-          <h2 data-en="Packing &amp; Unpacking Q8_0 / Q4_0 Weight Blocks" data-zh="Q8_0 与 Q4_0 量化块读写">Packing &amp; Unpacking Q8_0 / Q4_0 Weight Blocks</h2>
-          <p data-en="quantize_into writes exact GGUF block layouts into FixedArray[Byte] and dequantize_row reconstructs single-precision rows." data-zh="quantize_into 按标准 GGUF 块布局写入字节数组，dequantize_row 还原为单精度浮点向量。"><code>quantize_into</code> writes exact GGUF block layouts and <code>dequantize_row</code> reconstructs single-precision rows.</p>
-          <pre class="litho-pre" data-lang="mbt">let source : Array[Float] = Array::make(64, 0.5)
-let blocks = FixedArray::make(@tensor.Q8_0.row_bytes(64), b'\x00')
-@quant.quantize_into(dtype = @tensor.Q8_0, values = source[:], image = blocks)
-let back = @quant.dequantize_row(dtype = @tensor.Q8_0, image = blocks, n = 64)
-assert_eq((back[0] - 0.5F).abs() &lt;= 0.00004F, true)</pre>
+        <article class="step" id="g-run">
+          <div class="step-hd">
+            <span class="step-no">04</span>
+            <h2 data-en="Reserve every buffer, then run" data-zh="先预留每一块缓冲，再执行">Reserve every buffer, then run</h2>
+            <span class="tag" data-en="plan · sched" data-zh="规划 · 调度">plan · sched</span>
+          </div>
+          <p data-en="A schedule asks the planner where each intermediate lives, writes that plan down, cuts the graph into slices and hands each slice to a backend. The peak is known before the first multiply." data-zh="调度器先问规划器每个中间值住在哪，把计划写下来，再把图切成片交给后端。峰值在第一次乘法之前就已确定。">A schedule asks the planner where each intermediate lives, writes that plan down, cuts the graph into slices and hands each slice to a backend. The peak is known before the first multiply.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>run.mbt</span><span>05</span></div>
+            <pre data-lang="mbt">let backend : &@backend.Backend = @cpu.cpu
+let sched = @sched.Sched::fresh(backends=[backend])
+let plan = sched.reserve(graph=ctx.graph())
+assert_eq(plan.slots().length(), 3)
+assert_eq(Show::to_string(plan), "3 buffers, 32 bytes at peak")
+
+sched.compute(graph=ctx.graph())
+let values = out.to_f32()
+assert_eq(values.length(), 4)
+assert_eq((values[0] - 0.1577834F).abs() &lt; 0.000001F, true)
+assert_eq(sched.split(graph=ctx.graph()).length(), 1)</pre>
+            <div class="out"><code>3 buffers, 32 bytes at peak
+values = [0.1577834, 1.1095009, 0.29893228, 1.0508765]
+slices = 1</code></div>
+          </div>
+          <p class="note" data-en="Slots carry a first and a last step. A planner that reuses a buffer once its last reader is done is another value of the same Planner contract." data-zh="每个槽记录第一步与最后一步。在最后一次读取之后复用缓冲的规划器，只是同一份 Planner 契约的另一个值。"><b data-en="Lifetimes are data." data-zh="生命周期是数据。">Lifetimes are data.</b> Slots carry a first and a last step. A planner that reuses a buffer once its last reader is done is another value of the same <code>Planner</code> contract.</p>
         </article>
 
-        <article class="si-sec" id="g-rope">
-          <span class="reticle-code">STEP 03</span>
-          <h2 data-en="Rotary Position Embeddings &amp; Scalar Reference CPU" data-zh="RoPE 旋转位置编码与双路径校验">Rotary Position Embeddings &amp; Scalar Reference CPU</h2>
-          <p data-en="Apply RoPE across feature-head-token tensors and cross-verify against Cpu::new(vector = false)." data-zh="在特征-注意力头-词元三维张量上施加 RoPE 旋转，并可切换纯标量 CPU 后端做交叉核对。">Apply <code>rope</code> across feature-head-token tensors and cross-verify against <code>@cpu.Cpu::new(vector = false)</code>.</p>
-          <pre class="litho-pre" data-lang="mbt">let ctx2 = @graph.Ctx::new()
-let x2 = @tensor.Tensor::from_f32(ne = [4, 1, 2], data = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
-let pos = @tensor.Tensor::from_i32(ne = [2], data = [0, 1])
+        <article class="step" id="g-blocks">
+          <div class="step-hd">
+            <span class="step-no">05</span>
+            <h2 data-en="Pack a block, read it back" data-zh="封装一个块，再读回来">Pack a block, read it back</h2>
+            <span class="tag" data-en="quant" data-zh="量化">quant</span>
+          </div>
+          <p data-en="A block format is a scale and a run of quantised values in a fixed number of bytes. Q8_0 and Q4_0 can be written as well as read, which is what building a quantised tensor from floats needs." data-zh="块格式就是一个尺度加上定长字节里的量化值。Q8_0 与 Q4_0 既能读也能写，从浮点构造量化张量靠的就是这一点。">A block format is a scale and a run of quantised values in a fixed number of bytes. <code>Q8_0</code> and <code>Q4_0</code> can be written as well as read, which is what building a quantised tensor from floats needs.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>blocks.mbt</span><span>06</span></div>
+            <pre data-lang="mbt">let flat : Array[Float] = Array::make(64, 0.5)
+let image = FixedArray::make(@tensor.Q8_0.row_bytes(64), b'\x00')
+@quant.quantize_into(dtype=@tensor.Q8_0, values=flat[:], image=image)
+let back = @quant.dequantize_row(dtype=@tensor.Q8_0, image=image, n=64)
+
+assert_eq(image.length(), 68)
+assert_eq((back[0] - 0.5F).abs() &lt;= 0.00004F, true)
+
+let short = try {
+  let _ = @quant.dequantize_row(dtype=@tensor.Q8_0, image=image, n=40)
+  false
+} catch {
+  _ => true
+}
+assert_eq(short, true)
+assert_eq(@tensor.Dtype::of(12), @tensor.Q4_K)</pre>
+            <div class="out"><code>row of 64 → 68 bytes (two blocks of 34)
+back[0] = 0.49996948
+refused: 40 elements do not fill Q8_0 blocks of 32</code></div>
+          </div>
+          <p class="note" data-en="A repeated value comes back one step of the block scale away, not a rounded copy of itself: the scale is stored in half precision." data-zh="重复值回来时会相差一个块尺度的最小步长，而不是原值的舍入：尺度本身以半精度存储。">A repeated value comes back one step of the block scale away, not a rounded copy of itself: the scale is stored in half precision.</p>
+        </article>
+
+        <article class="step" id="g-rope">
+          <div class="step-hd">
+            <span class="step-no">06</span>
+            <h2 data-en="Turn a pair of features by position" data-zh="按位置旋转一对特征">Turn a pair of features by position</h2>
+            <span class="tag" data-en="rope" data-zh="旋转编码">rope</span>
+          </div>
+          <p data-en="A rotation reads a value shaped features by heads by tokens, and one position per token. The default configuration turns the whole first dimension; the NeoX order pairs features differently and gives a different answer from the same input." data-zh="旋转读入“特征 × 头 × 词元”的张量，以及每个词元一个位置。默认配置旋转整个第一维；NeoX 顺序的配对方式不同，同样的输入会得到不同答案。">A rotation reads a value shaped features by heads by tokens, and one position per token. The default configuration turns the whole first dimension; the NeoX order pairs features differently and gives a different answer from the same input.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>rope.mbt</span><span>07</span></div>
+            <pre data-lang="mbt">let ctx2 = @graph.Ctx::new()
+let x2 = @tensor.Tensor::from_f32(ne=[4, 1, 2], data=[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
+let pos = @tensor.Tensor::from_i32(ne=[2], data=[0, 1])
 let turned = ctx2.output(ctx2.rope(ctx2.input(x2), ctx2.input(pos)))
-let scalar_cpu : &amp;@backend.Backend = @cpu.Cpu::new(vector = false)
-let s2 = @sched.Sched::fresh(backends = [scalar_cpu])
-let _ = s2.reserve(graph = ctx2.graph())
-s2.compute(graph = ctx2.graph())
-assert_eq(turned.ne(), [4, 1, 2, 1])</pre>
+let s2 = @sched.Sched::fresh(backends=[backend])
+let _ = s2.reserve(graph=ctx2.graph())
+s2.compute(graph=ctx2.graph())
+
+assert_eq(turned.shape_text(), "4x1x2")
+assert_eq((turned.to_f32()[4] - 0.5403023F).abs() &lt; 0.0001F, true)
+
+let neox : @graph.Rope = {
+  n_dims: 0, mode: @graph.RopeMode::NeoX, freq_base: 10000.0, freq_scale: 1.0,
+  ext_factor: 0.0, attn_factor: 1.0, beta_fast: 32.0, beta_slow: 1.0, n_ctx_orig: 4096,
+}
+let ctx3 = @graph.Ctx::new()
+let turned2 = ctx3.output(ctx3.rope(ctx3.input(x2), ctx3.input(pos), rope=neox))
+let s3 = @sched.Sched::fresh(backends=[backend])
+let _ = s3.reserve(graph=ctx3.graph())
+s3.compute(graph=ctx3.graph())
+assert_eq((turned2.to_f32()[6] - 0.84147096F).abs() &lt; 0.0001F, true)</pre>
+            <div class="out"><code>norm  [1, 0, 0, 0, 0.5403023, 0.84147096, 0, 0]
+neox  [1, 0, 0, 0, 0.5403023, 0, 0.84147096, 0]</code></div>
+          </div>
+        </article>
+
+        <article class="step" id="g-paths">
+          <div class="step-hd">
+            <span class="step-no">07</span>
+            <h2 data-en="Run the same graph on the scalar path" data-zh="同一张图，换标量路径跑一遍">Run the same graph on the scalar path</h2>
+            <span class="tag" data-en="cpu" data-zh="CPU">cpu</span>
+          </div>
+          <p data-en="The arithmetic exists twice: over 128-bit vectors and element by element. Choosing the second is a value, not a rebuild, and both must give the same numbers." data-zh="算术有两份实现：128 位向量，以及逐元素。选择后者只是换一个值，不需要重新构建，两者必须给出相同的数字。">The arithmetic exists twice: over 128-bit vectors and element by element. Choosing the second is a value, not a rebuild, and both must give the same numbers.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>paths.mbt</span><span>08</span></div>
+            <pre data-lang="mbt">let scalar : &@backend.Backend = @cpu.Cpu::new(vector=false)
+let s4 = @sched.Sched::fresh(backends=[scalar])
+let _ = s4.reserve(graph=ctx.graph())
+s4.compute(graph=ctx.graph())
+
+let again = out.to_f32()
+assert_eq((again[0] - values[0]).abs() &lt; 0.000001F, true)
+assert_eq((again[3] - values[3]).abs() &lt; 0.000001F, true)
+assert_eq(again.length(), 4)</pre>
+            <div class="out"><code>vector path [0.1577834, 1.1095009, 0.29893228, 1.0508765]
+scalar path [0.1577834, 1.1095009, 0.29893228, 1.0508765]</code></div>
+          </div>
+          <p class="note" data-en="On WebAssembly the vector path is a real instruction; on the targets without one, the same source lowers to the same scalar work, which is why the two agree to the last bit here." data-zh="在 WebAssembly 上，向量路径是真实指令；在没有该指令的目标上，同一份源码降级为相同的标量运算，因此这里两者逐位一致。">On WebAssembly the vector path is a real instruction; on the targets without one, the same source lowers to the same scalar work, which is why the two agree to the last bit here.</p>
+        </article>
+
+        <article class="step" id="g-extend">
+          <div class="step-hd">
+            <span class="step-no">08</span>
+            <h2 data-en="Three seams a caller can fill" data-zh="三处可以由调用方填上的接缝">Three seams a caller can fill</h2>
+            <span class="tag" data-en="traits" data-zh="契约">traits</span>
+          </div>
+          <p data-en="A backend is where a second device plugs in; a planner decides where intermediates live; a pass rewrites a graph. A pass is the smallest of the three to write, and adding one does not move a caller." data-zh="后端是接入第二种设备的地方；规划器决定中间值住在哪；遍重写计算图。三者中遍最容易写，增加它不需要调用方改动。">A backend is where a second device plugs in; a planner decides where intermediates live; a pass rewrites a graph. A pass is the smallest of the three to write, and adding one does not move a caller.</p>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>identity.mbt</span><span>09</span></div>
+            <pre data-lang="mbt">priv struct Identity {}
+
+impl @plan.Pass for Identity with name(_self) {
+  "identity"
+}
+
+impl @plan.Pass for Identity with run(_self, graph~) {
+  graph
+}</pre>
+          </div>
+          <div class="codeblock">
+            <div class="codeblock-hd"><span>passes.mbt</span><span>10</span></div>
+            <pre data-lang="mbt">let identity = Identity::{}
+let passes = @plan.Passes::of(list=[identity])
+assert_eq(passes.len(), 1)
+
+let rewritten = passes.run(graph=ctx.graph())
+assert_eq(rewritten.len(), 3)
+assert_eq(rewritten.summary(), "mul_mat -> rms_norm -> silu")</pre>
+            <div class="out"><code>1 pass · 3 nodes in, 3 nodes out</code></div>
+          </div>
+          <p class="note" data-en="@plan.Passes::none() is the ordinary case, so the first real pass — a fusion, a constant fold — arrives without a caller noticing." data-zh="@plan.Passes::none() 是常态，因此第一个真正的遍（融合、常量折叠）出现时，调用方不会察觉。"><code>@plan.Passes::none()</code> is the ordinary case, so the first real pass — a fusion, a constant fold — arrives without a caller noticing.</p>
         </article>
       </div>
     </div>
 
-    <footer class="si-footer">
-      <span>moonggml · Apache-2.0</span>
-      <div class="si-footer-links">
-        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
-        <a href="./api.html" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
-        <a href="https://mooncakes.io/docs/moonbitstack/moonggml">mooncakes.io</a>
-        <a href="https://github.com/moonbitstack/moonggml">GitHub</a>
+    <footer class="edge">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 121 A2694 2694 0 0 1 710 22 L720 4 L730 22 A2694 2694 0 0 1 1440 121" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <text x="720" y="112" text-anchor="middle" font-family="Azeret Mono, monospace" font-size="7" letter-spacing="3" fill="currentColor">V-NOTCH · NOTCH DOWN · 300 MM</text>
+      </svg>
+      <div class="edge-in">
+        <span>moonggml · Apache-2.0 · MoonBit</span>
+        <div class="edge-links">
+          <a href="./" data-en="Reticle" data-zh="晶圆图谱">Reticle</a>
+          <a href="./api.html" data-en="Die spec" data-zh="接口规格">Die spec</a>
+          <a href="https://mooncakes.io/docs/moonbitstack/moonggml">mooncakes.io</a>
+          <a href="https://github.com/moonbitstack/moonggml">GitHub</a>
+        </div>
       </div>
     </footer>
   </main>
