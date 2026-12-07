@@ -11,9 +11,9 @@
 </head>
 <body>
   <div class="rail rail-l" aria-hidden="true"></div>
-  <div class="rail rail-r" aria-hidden="true">
+  <div class="rail rail-r" id="rail" role="scrollbar" tabindex="0" aria-controls="main" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent" aria-label="Page scroll">
     <div class="rail-stage"><span class="rail-pad"></span></div>
-    <span class="rail-read" id="rail-read">000 / 100</span>
+    <span class="rail-read" id="rail-read" aria-hidden="true">000 / 100</span>
   </div>
 
   <header class="leadframe">
@@ -54,7 +54,7 @@
     </div>
   </header>
 
-  <main class="shell field">
+  <main class="shell field" id="main">
     <div class="page-head">
       <span class="maskcode" data-en="Process manual · step 02" data-zh="工艺手册 · 第 02 步">Process manual · step 02</span>
       <h1 data-en="From a shape to a finished run" data-zh="从一个形状到一次完整执行">From a shape to a finished run</h1>

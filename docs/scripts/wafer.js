@@ -84,6 +84,8 @@
     });
     const toggle = document.getElementById("lang-toggle");
     if (toggle) toggle.textContent = lang === "zh" ? "EN" : "中文";
+    const rail = document.getElementById("rail");
+    if (rail) rail.setAttribute("aria-label", lang === "zh" ? "页面滚动" : "Page scroll");
     paintTheme(root.dataset.themeMode || "system");
   }
 
@@ -105,17 +107,163 @@
   root.dataset.resolvedTheme = resolve(initialMode, read(TZ_KEY) || defaultZone());
   root.dataset.lang = initialLang;
 
-  function markScroll() {
-    root.classList.toggle("at-top", window.scrollY === 0);
-    const stage = document.querySelector(".rail-stage");
-    if (!stage) return;
-    const span = document.documentElement.scrollHeight - window.innerHeight;
-    const share = span > 0 ? Math.min(1, Math.max(0, window.scrollY / span)) : 0;
-    const travel = Math.max(0, window.innerHeight - 26);
-    stage.style.setProperty("--stage", `${(share * travel).toFixed(1)}px`);
-    const readout = document.getElementById("rail-read");
-    if (readout) readout.textContent = `${String(Math.round(share * 100)).padStart(3, "0")} / 100`;
+  const RAIL_INSET = 4;
+  const CALM = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function railParts() {
+    const rail = document.querySelector(".rail-r");
+    if (!rail) return null;
+    const stage = rail.querySelector(".rail-stage");
+    const pad = rail.querySelector(".rail-pad");
+    if (!stage || !pad) return null;
+    return { rail, stage, pad };
   }
+
+  const railMax = () =>
+    Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+  /* The sticky lead frame covers the head of the gutter, so the track starts
+     under it rather than behind it. */
+  function railTop() {
+    const head = document.querySelector(".leadframe");
+    return head ? head.offsetHeight : 0;
+  }
+
+  function railTravel(padHeight) {
+    const parts = railParts();
+    if (!parts) return 0;
+    return Math.max(
+      0,
+      parts.stage.clientHeight - padHeight - RAIL_INSET * 2,
+    );
+  }
+
+  let railFrame = 0;
+
+  function paintRail() {
+    const parts = railParts();
+    if (!parts) return;
+    const max = railMax();
+    const share = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    const travel = railTravel(parts.pad.offsetHeight);
+    parts.pad.style.transform = `translateY(${(share * travel).toFixed(1)}px)`;
+    const percent = Math.round(share * 100);
+    parts.rail.setAttribute("aria-valuenow", String(percent));
+    parts.rail.setAttribute("aria-valuetext", `${percent} percent`);
+    const readout = document.getElementById("rail-read");
+    if (readout) {
+      readout.textContent = `${String(percent).padStart(3, "0")} / 100`;
+    }
+  }
+
+  function markScroll() {
+    if (railFrame) return;
+    railFrame = window.requestAnimationFrame(() => {
+      railFrame = 0;
+      paintRail();
+    });
+  }
+
+  /* The rail is the page scrollbar: press the stage and drag it, or press the
+     scale to jump there and keep dragging. Keys work while it holds focus. */
+  function initRail() {
+    const parts = railParts();
+    if (!parts) return;
+    const { rail, pad } = parts;
+    let grab = 0;
+    let dragging = false;
+
+    const localY = (event) => event.clientY - rail.getBoundingClientRect().top;
+
+    const thumbTop = () => {
+      const max = railMax();
+      const share = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      return railTop() + RAIL_INSET + share * railTravel(pad.offsetHeight);
+    };
+
+    const shareFrom = (y) => {
+      const travel = railTravel(pad.offsetHeight);
+      const offset = y - railTop() - grab - RAIL_INSET;
+      return travel > 0 ? Math.min(1, Math.max(0, offset / travel)) : 0;
+    };
+
+    const scrollToShare = (share, smooth) => {
+      window.scrollTo({
+        top: Math.min(1, Math.max(0, share)) * railMax(),
+        behavior: smooth && !CALM.matches ? "smooth" : "auto",
+      });
+    };
+
+    rail.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const y = localY(event);
+      const top = thumbTop();
+      const height = pad.offsetHeight;
+      grab = y >= top && y <= top + height ? y - top : height / 2;
+      dragging = true;
+      rail.classList.add("is-dragging");
+      scrollToShare(shareFrom(y), false);
+      paintRail();
+      try {
+        rail.setPointerCapture(event.pointerId);
+      } catch (_) {}
+      rail.focus({ preventScroll: true });
+      event.preventDefault();
+    });
+
+    rail.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      scrollToShare(shareFrom(localY(event)), false);
+      paintRail();
+      event.preventDefault();
+    });
+
+    const stop = (event) => {
+      if (!dragging) return;
+      dragging = false;
+      rail.classList.remove("is-dragging");
+      try {
+        rail.releasePointerCapture(event.pointerId);
+      } catch (_) {}
+    };
+    rail.addEventListener("pointerup", stop);
+    rail.addEventListener("pointercancel", stop);
+
+    rail.addEventListener("keydown", (event) => {
+      const page = window.innerHeight * 0.9;
+      if (event.key === "Home") {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: CALM.matches ? "auto" : "smooth" });
+        return;
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        window.scrollTo({ top: railMax(), behavior: CALM.matches ? "auto" : "smooth" });
+        return;
+      }
+      const step = {
+        ArrowUp: -48,
+        ArrowDown: 48,
+        PageUp: -page,
+        PageDown: page,
+      }[event.key];
+      if (step === undefined) return;
+      event.preventDefault();
+      window.scrollBy({ top: step, behavior: CALM.matches ? "auto" : "smooth" });
+    });
+  }
+
+  function measureRail() {
+    const parts = railParts();
+    if (!parts) return;
+    parts.rail.style.setProperty("--rail-top", `${railTop()}px`);
+    paintRail();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    initRail();
+    measureRail();
+  });
 
   document.addEventListener("DOMContentLoaded", () => {
     const zoneSelect = document.getElementById("tz");
@@ -268,7 +416,7 @@
   });
 
   window.addEventListener("scroll", markScroll, { passive: true });
-  window.addEventListener("resize", markScroll, { passive: true });
+  window.addEventListener("resize", measureRail, { passive: true });
 
   document.addEventListener("dragstart", (event) => {
     if (!(event.target && event.target.closest && event.target.closest("[draggable='true']"))) {

@@ -101,26 +101,11 @@ select {
 }
 
 @supports selector(::-webkit-scrollbar) {
+  /* The rail in the right gutter is the page scrollbar and it is draggable, so
+     the browser's own bar is taken out of the way rather than drawn twice. */
   html::-webkit-scrollbar {
-    width: 11px;
-    height: 11px;
-  }
-  html::-webkit-scrollbar-track {
-    background: color-mix(in srgb, var(--paper-2) 60%, transparent);
-  }
-  html::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
-    background-clip: content-box;
-    background-color: var(--gold-2);
-    background-image: repeating-linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ink) 35%, transparent) 0 1px,
-      transparent 1px 4px
-    );
-  }
-  html.at-top::-webkit-scrollbar-thumb {
-    background-color: transparent;
-    background-image: none;
+    width: 0;
+    height: 0;
   }
   pre::-webkit-scrollbar,
   .scroll::-webkit-scrollbar,
@@ -147,11 +132,7 @@ select {
 
 @supports not selector(::-webkit-scrollbar) {
   html {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--gold-2) 72%, transparent)
-      color-mix(in srgb, var(--paper-2) 60%, transparent);
-  }
-  html.at-top {
+    scrollbar-width: none;
     scrollbar-color: transparent transparent;
   }
   pre,
@@ -212,14 +193,27 @@ a {
 
 .rail-r {
   right: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.rail-r.is-dragging {
+  cursor: grabbing;
+}
+
+.rail-r:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 62%, transparent);
+  background-color: color-mix(in srgb, var(--gold) 8%, transparent);
 }
 
 .rail-stage {
   position: absolute;
   right: 3px;
   width: 26px;
-  top: 0;
-  height: 100%;
+  top: var(--rail-top, 0px);
+  bottom: 0;
   pointer-events: none;
 }
 
@@ -233,8 +227,11 @@ a {
 .rail-pad {
   position: absolute;
   right: 2px;
+  top: 4px;
   width: 16px;
   height: 22px;
+  will-change: transform;
+  transform: translateY(0);
   border: 1px solid var(--gold);
   background:
     linear-gradient(
@@ -255,6 +252,13 @@ a {
   height: 1px;
   background: var(--gold);
   opacity: 0.7;
+}
+
+.rail-r:hover .rail-pad,
+.rail-r:focus-visible .rail-pad,
+.rail-r.is-dragging .rail-pad {
+  border-color: var(--gold-2);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .rail-pad::before {
@@ -2222,6 +2226,13 @@ html[data-lang="zh"] .lang-zh.block {
   }
   .rail {
     display: none;
+  }
+  /* No rail to drag here, so the browser keeps a hairline bar of its own. */
+  html::-webkit-scrollbar {
+    width: 3px;
+  }
+  html::-webkit-scrollbar-thumb {
+    background-color: var(--gold-2);
   }
   .leadframe-in {
     flex-wrap: wrap;
