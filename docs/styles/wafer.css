@@ -1346,6 +1346,10 @@ a {
   padding: 3px 4px;
 }
 
+.profile-plot:empty {
+  display: none;
+}
+
 .pcol {
   position: relative;
   min-width: 0;
