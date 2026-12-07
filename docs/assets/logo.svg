@@ -1,77 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moonggml">
   <title>moonggml</title>
   <defs>
-    <linearGradient id="mg-die" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2e4a66"/><stop offset="1" stop-color="#0f1c2b"/>
+    <linearGradient id="mg-plate" x1="24" y1="16" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a2c42"/>
+      <stop offset="0.55" stop-color="#0b1420"/>
+      <stop offset="1" stop-color="#04080e"/>
     </linearGradient>
-    <linearGradient id="mg-film" x1="16" y1="112" x2="112" y2="16" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2f8f7d"/><stop offset="0.45" stop-color="#3f93b6"/>
-      <stop offset="0.78" stop-color="#6f63b8"/><stop offset="1" stop-color="#a88fd4"/>
+    <linearGradient id="mg-gold" x1="56" y1="52" x2="76" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdf2c9"/>
+      <stop offset="0.42" stop-color="#e0b968"/>
+      <stop offset="1" stop-color="#8a641d"/>
     </linearGradient>
-    <linearGradient id="mg-gold" x1="52" y1="52" x2="72" y2="72" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f7e2a8"/><stop offset="0.5" stop-color="#d3a44f"/><stop offset="1" stop-color="#7d5a1b"/>
+    <linearGradient id="mg-film" x1="12" y1="112" x2="116" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5ec6a8"/>
+      <stop offset="0.45" stop-color="#74c8e0"/>
+      <stop offset="0.78" stop-color="#9a8ce0"/>
+      <stop offset="1" stop-color="#c3a9ee"/>
     </linearGradient>
-    <linearGradient id="mg-rim" x1="14" y1="14" x2="114" y2="114" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#eaf6fd" stop-opacity="0.85"/><stop offset="0.5" stop-color="#a9cbdd" stop-opacity="0.38"/>
-      <stop offset="1" stop-color="#5d7f9c" stop-opacity="0.26"/>
-    </linearGradient>
-    <clipPath id="mg-disc"><circle cx="64" cy="64" r="52"/></clipPath>
-    <mask id="mg-cut"><circle cx="64" cy="64" r="52" fill="#fff"/><path d="M54 126 L64 108 L74 126 Z" fill="#000"/></mask>
+    <radialGradient id="mg-lift" cx="0.32" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="mg-disc"><circle cx="64" cy="62" r="54"/></clipPath>
+    <mask id="mg-cut">
+      <circle cx="64" cy="62" r="54" fill="#fff"/>
+      <path d="M51 124 L64 102 L77 124 Z" fill="#000"/>
+    </mask>
   </defs>
   <g mask="url(#mg-cut)">
+    <circle cx="64" cy="62" r="54" fill="url(#mg-plate)"/>
     <g clip-path="url(#mg-disc)">
-      <rect x="4" y="4" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M4 24 V4 H24" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="28" y="4" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M28 24 V4 H48" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="52" y="4" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M52 24 V4 H72" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="76" y="4" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M76 24 V4 H96" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="100" y="4" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M100 24 V4 H120" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="4" y="28" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M4 48 V28 H24" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="28" y="28" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M28 48 V28 H48" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="52" y="28" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M52 48 V28 H72" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="76" y="28" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M76 48 V28 H96" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="100" y="28" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M100 48 V28 H120" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="4" y="52" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M4 72 V52 H24" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="28" y="52" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M28 72 V52 H48" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="76" y="52" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M76 72 V52 H96" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="100" y="52" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M100 72 V52 H120" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="4" y="76" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M4 96 V76 H24" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="28" y="76" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M28 96 V76 H48" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="52" y="76" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M52 96 V76 H72" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="76" y="76" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M76 96 V76 H96" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="100" y="76" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M100 96 V76 H120" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="4" y="100" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M4 120 V100 H24" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="28" y="100" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M28 120 V100 H48" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="52" y="100" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M52 120 V100 H72" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="76" y="100" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M76 120 V100 H96" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect x="100" y="100" width="20" height="20" fill="url(#mg-die)"/>
-      <path d="M100 120 V100 H120" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
-      <rect width="128" height="128" fill="url(#mg-film)" opacity="0.24"/>
-      <circle cx="64" cy="64" r="47.5" fill="none" stroke="#8fd3e6" stroke-opacity="0.18" stroke-width="3"/>
-      <rect x="52" y="52" width="20" height="20" fill="url(#mg-gold)"/>
+    <rect x="9" y="7" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="31" y="7" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="53" y="7" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="75" y="7" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="97" y="7" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="9" y="29" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="31" y="29" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="53" y="29" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="75" y="29" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="97" y="29" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="9" y="51" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="31" y="51" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="75" y="51" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="97" y="51" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="9" y="73" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="31" y="73" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="53" y="73" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="75" y="73" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="97" y="73" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="9" y="95" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="31" y="95" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="53" y="95" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="75" y="95" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+    <rect x="97" y="95" width="20" height="20" fill="rgba(214,232,250,0.06)" stroke="rgba(214,232,250,0.22)" stroke-width="0.7"/>
+      <rect x="52" y="50" width="24" height="24" fill="#04080e" opacity="0.7"/>
+      <rect x="53" y="51" width="22" height="22" fill="url(#mg-gold)"/>
+      <path d="M53 51 H75" stroke="#fff8e2" stroke-opacity="0.55" stroke-width="0.8"/>
+      <path d="M53 73 H75" stroke="#3a2708" stroke-opacity="0.5" stroke-width="0.8"/>
+      <circle cx="64" cy="62" r="54" fill="url(#mg-lift)"/>
+      <circle cx="64" cy="62" r="51.4" fill="none" stroke="#04090f" stroke-opacity="0.45" stroke-width="1.4"/>
+      <circle cx="64" cy="62" r="53.1" fill="none" stroke="url(#mg-film)" stroke-width="2.4" opacity="0.4"/>
     </g>
-    <circle cx="64" cy="64" r="51.4" fill="none" stroke="url(#mg-rim)" stroke-width="1.3"/>
+    <circle cx="64" cy="62" r="53.4" fill="none" stroke="#eaf6ff" stroke-opacity="0.42" stroke-width="1"/>
   </g>
 </svg>
