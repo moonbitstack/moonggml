@@ -1,16 +1,8 @@
 # Copyright 2026 Leo Cheng
 # SPDX-License-Identifier: Apache-2.0
-"""Compile every MoonBit block in README.md and docs/skills/*/SKILL.md.
+"""Compile every MoonBit block in README.md, docs/skills/*/SKILL.md, and docs/*.html."""
 
-A reader pastes these blocks into a project, so each one has to compile as
-written. The statement blocks of one file are read in order into a single test,
-the way the page reads: a block may use a name that an earlier block of the same
-file defined. A block marked `nocheck` is skipped, and so is a block whose body
-is configuration rather than code.
-
-Usage: python scripts/check_snippets.py
-"""
-
+import html
 import re
 import shutil
 import subprocess
@@ -20,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "src" / "internal" / "snippet_check"
 FENCE = re.compile(r"```(mbt|moonbit)([^\n]*)\n(.*?)^```", re.S | re.M)
+PAGE = re.compile(r'<pre\b([^>]*\bdata-lang="(?:mbt|moonbit)"[^>]*)>(.*?)</pre>', re.S)
 TOP = re.compile(
     r"^(pub(\([a-z]+\))? |priv |fn |async fn |test |struct |enum |suberror |impl "
     r"|trait |typealias |type |extern |#[a-z])",
@@ -36,8 +29,19 @@ PACKAGES = [
 ]
 
 
-def blocks(path):
+def blocks(path: Path):
     text = path.read_text(encoding="utf-8")
+    if path.suffix == ".html":
+        for match in PAGE.finditer(text):
+            attrs = match.group(1)
+            if "data-nocheck" in attrs:
+                continue
+            body = html.unescape(re.sub(r"<[^>]+>", "", match.group(2)))
+            if re.match(r"\s*(import \{|name\s*=|options\(|pkgtype\()", body):
+                continue
+            opts = "native" if ("data-native" in attrs or 'data-target="native"' in attrs) else ""
+            yield opts, body
+        return
     for match in FENCE.finditer(text):
         if "nocheck" in match.group(2):
             continue
@@ -50,14 +54,13 @@ def blocks(path):
 def main():
     files = [ROOT / "README.md"]
     files += sorted((ROOT / "docs" / "skills").glob("*/SKILL.md"))
+    files += sorted((ROOT / "docs").glob("*.html"))
     files = [path for path in files if path.exists()]
 
     if WORK.exists():
         shutil.rmtree(WORK)
     WORK.mkdir(parents=True)
     imports = "\n".join(f'  "{package}",' for package in PACKAGES)
-    # A page may show only some of the packages; an import no block names is not
-    # a mistake here.
     (WORK / "moon.pkg").write_text(
         f'warnings = "-unused_package"\n\nimport {{\n{imports}\n}}\n',
         encoding="utf-8",
@@ -65,6 +68,7 @@ def main():
     )
 
     total = 0
+    checked_files = 0
     for path in files:
         statements = []
         tops = []
@@ -79,13 +83,16 @@ def main():
                 tops.append(body)
             else:
                 statements.append(body)
+        if not tops and not statements:
+            continue
+        checked_files += 1
         name = re.sub(r"[^a-z0-9]+", "_", f"{path.parent.name}_{path.name}".lower())
         text = "\n".join(tops)
         if statements:
-            text += f'\n///|\ntest "{path.name}" {{\n' + "\n".join(statements) + "}\n"
+            text += f'\n///|\ntest "{path.name}" {{\n' + "\n".join(statements) + "\n}\n"
         (WORK / f"{name}.mbt").write_text(text, encoding="utf-8", newline="\n")
 
-    print(f"{total} blocks in {len(files)} files")
+    print(f"{total} blocks in {checked_files} files")
     result = subprocess.run(
         ["moon", "test", str(WORK.relative_to(ROOT)), "--deny-warn"], cwd=ROOT
     )

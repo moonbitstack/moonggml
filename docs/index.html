@@ -1,91 +1,256 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>moonggml</title>
+  <title>moonggml — Tensors, Quantized Blocks &amp; Computation Graphs for MoonBit</title>
+  <meta name="description" content="4D tensors, 14 GGUF/K-quant block formats, static computation graphs, memory lifetime planning, and dual SIMD/scalar CPU kernels for MoonBit." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./styles/theme.css" />
+  <link rel="stylesheet" href="./styles/wafer.css" />
+  <script src="./scripts/wafer.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="#">
-        <img src="./assets/logo.svg" alt="moonggml" />
-        <span>moonggml</span>
+  <header class="litho-bar">
+    <div class="litho-bar-inner">
+      <a class="si-brand" href="./" aria-label="moonggml home">
+        <img src="./assets/logo.svg" alt="" width="29" height="29" />
+        <span class="si-brand-word">moonggml</span>
+        <span class="si-lot-tag">300MM · &lt;100&gt; SI</span>
       </a>
-      <div class="controls">
-        <button class="pill" data-theme-btn="system" data-zh="跟随系统" data-en="System">跟随系统</button>
-        <button class="pill" data-theme-btn="light" data-zh="浅色" data-en="Light">浅色</button>
-        <button class="pill" data-theme-btn="dark" data-zh="暗色" data-en="Dark">暗色</button>
-        <button class="pill" data-theme-btn="scheduled" data-zh="定时" data-en="Scheduled">定时</button>
-        <button class="pill" data-lang-btn="zh">中文</button>
-        <button class="pill" data-lang-btn="en">EN</button>
+      <nav class="si-nav" aria-label="Primary">
+        <a href="./" aria-current="page" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./guide.html" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="./api.html" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+      </nav>
+      <div class="si-ctls">
+        <button class="si-btn" id="si-theme-trigger" type="button" aria-label="Substrate mode">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><polygon points="8,4.2 11.8,8 8,11.8 4.2,8" fill="currentColor"/></svg>
+          <span id="si-theme-label">Auto</span>
+        </button>
+        <div class="si-pop" id="si-pop" role="dialog" aria-label="Theme and timezone">
+          <div class="si-pop-lbl" data-en="Substrate" data-zh="基底四态">Substrate</div>
+          <div class="si-pop-grid">
+            <button class="si-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="si-opt" type="button" data-theme-opt="light" data-en="Quartz" data-zh="石英掩膜">Quartz</button>
+            <button class="si-opt" type="button" data-theme-opt="dark" data-en="Silicon" data-zh="镜面单晶">Silicon</button>
+            <button class="si-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="定时切换">Timed</button>
+          </div>
+          <div class="si-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="si-tz" id="si-tz" aria-label="Timezone"></select>
+        </div>
+        <button class="si-btn" id="lang-toggle" type="button">中文</button>
+        <a class="si-btn" href="https://github.com/moonbitstack/moonggml" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="wafer-hero">
-      <div>
-        <h1>moonggml</h1>
-        <p data-zh="纯 MoonBit 张量与量化计算内核：F32/F16/Q8_0/Q4_K 量化、块级矩阵乘、计算图执行、SIMD 加速与 GGUF 解析。" data-en="Pure MoonBit tensor & quantization kernel: F32/F16/Q8_0/Q4_K, tiled matmul, compute graph, SIMD, and GGUF.">纯 MoonBit 张量与量化计算内核：F32/F16/Q8_0/Q4_K 量化、块级矩阵乘、计算图执行、SIMD 加速与 GGUF 解析。</p>
-        <div class="stats">
-          <span class="stat"><span data-zh="版本：" data-en="Version: ">版本：</span><strong id="mod-version">-</strong></span>
-          <span class="stat"><span data-zh="子包：" data-en="Packages: ">子包：</span><strong id="pkg-count">-</strong></span>
-          <span class="stat"><span data-zh="公开项：" data-en="API: ">公开项：</span><strong id="api-count">-</strong></span>
+  <main class="reticle-sheet">
+    <!-- Photolithography Reticle Hero + Interactive 300mm Silicon Wafer Die Chuck -->
+    <section class="reticle-plate wafer-hero">
+      <div class="hero-litho-copy">
+        <div>
+          <span class="reticle-code" data-en="RETICLE GGML-14 · TENSOR SUBSTRATE &amp; GRAPH SCHEDULER" data-zh="掩膜版 GGML-14 · 张量晶圆基底与静态计算图调度">RETICLE GGML-14 · TENSOR SUBSTRATE &amp; GRAPH SCHEDULER</span>
+          <h1 class="si-h1" data-en="Bit-Exact Block Weights. Planned Memory. Zero Host Runtime." data-zh="位级对齐量化块，静态内存规划，零外部运行时依赖。">Bit-Exact Block Weights. Planned Memory. Zero Host Runtime.</h1>
+          <p class="si-lede" data-en="moonggml packs 4D strided tensors, 14 GGUF &amp; K-quant block formats, Transformer graph nodes (MatMul, RMSNorm, RoPE, SoftMax, SwiGLU), lifetime memory planning, and dual 128-bit SIMD / scalar CPU kernels—verified against a 70-case llama.cpp bit corpus." data-zh="moonggml 在纯 MoonBit 中实现四维步长张量、14 种 GGUF 与 K-Quant 量化块格式、Transformer 全套计算图节点、中间缓冲规划器以及 SIMD/标量双路径 CPU 内核，全部通过 70 组 llama.cpp 位级基准语料比对。">moonggml packs 4D strided tensors, 14 GGUF &amp; K-quant block formats, Transformer graph nodes (<code>mul_mat</code>, <code>rms_norm</code>, <code>rope</code>, <code>soft_max</code>, <code>swiglu</code>), memory planning, and dual SIMD/scalar CPU kernels—verified against a 70-case <code>llama.cpp</code> reference corpus.</p>
+          <div class="bond-cmd">
+            <code id="install-cmd">moon add moonbitstack/moonggml</code>
+            <button class="si-btn" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
+          </div>
+        </div>
+
+        <div class="wafer-telemetry-row">
+          <div class="wt-stat"><span data-en="Release" data-zh="版本">Release</span><strong id="m-ver">v0.1.0</strong></div>
+          <div class="wt-stat"><span data-en="Sub-Dies (Pkgs)" data-zh="功能子包">Sub-Dies (Pkgs)</span><strong id="m-pkgs">8</strong></div>
+          <div class="wt-stat"><span data-en="Block DTypes" data-zh="物理数据类型">Block DTypes</span><strong>14</strong></div>
+          <div class="wt-stat"><span data-en="Corpus Parity" data-zh="基准对照用例">Corpus Parity</span><strong>70 × 2</strong></div>
         </div>
       </div>
-      <div class="die-panel">
-        <strong data-zh="12 英寸晶圆 Die 阵列（点击检视量化 Tile）" data-en="Silicon Wafer Die Map (Click Tile)">12 英寸晶圆 Die 阵列（点击检视量化 Tile）</strong>
-        <div class="die-grid">
-          <button class="die active" data-die="F32">F32</button>
-          <button class="die" data-die="F16">F16</button>
-          <button class="die" data-die="Q8_0">Q8_0</button>
-          <button class="die" data-die="Q4_K">Q4_K</button>
+
+      <!-- 300mm SEMI Notched Monocrystalline Silicon Wafer SVG -->
+      <div class="wafer-chuck">
+        <svg class="wafer-svg" viewBox="0 0 320 320" role="img" aria-label="Interactive 300mm silicon wafer die map">
+          <defs>
+            <radialGradient id="cz-ingot" cx="32%" cy="26%" r="72%">
+              <stop offset="0%" stop-color="#3c4f6e"/>
+              <stop offset="48%" stop-color="#1c273b"/>
+              <stop offset="100%" stop-color="#0b101b"/>
+            </radialGradient>
+            <linearGradient id="oxide-sheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.46"/>
+              <stop offset="45%" stop-color="#a78bfa" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.42"/>
+            </linearGradient>
+            <clipPath id="wafer-clip">
+              <path d="M160 16 A144 144 0 1 1 151 303.7 L160 293 L169 303.7 A144 144 0 0 1 160 16 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Wafer Disc with SEMI V-Notch -->
+          <path d="M160 16 A144 144 0 1 1 151 303.7 L160 293 L169 303.7 A144 144 0 0 1 160 16 Z" fill="url(#cz-ingot)" stroke="#64748b" stroke-width="2"/>
+
+          <!-- Photolithography Scribe-Line Stepper Grid & Thin-Film Sheen -->
+          <g clip-path="url(#wafer-clip)">
+            <ellipse cx="122" cy="112" rx="135" ry="72" transform="rotate(-28 122 112)" fill="url(#oxide-sheen)"/>
+            <g stroke="#94a3b8" stroke-opacity="0.22" stroke-width="0.9">
+              <line x1="16" y1="64" x2="304" y2="64"/><line x1="16" y1="112" x2="304" y2="112"/>
+              <line x1="16" y1="160" x2="304" y2="160"/><line x1="16" y1="208" x2="304" y2="208"/>
+              <line x1="16" y1="256" x2="304" y2="256"/>
+              <line x1="64" y1="16" x2="64" y2="304"/><line x1="112" y1="16" x2="112" y2="304"/>
+              <line x1="160" y1="16" x2="160" y2="304"/><line x1="208" y1="16" x2="208" y2="304"/>
+              <line x1="256" y1="16" x2="256" y2="304"/>
+            </g>
+            <!-- Gold Wire-Bond Bus Traces -->
+            <g stroke="#facc15" stroke-opacity="0.45" stroke-width="1.2" fill="none">
+              <path d="M88 136 H232 M88 184 H232 M136 88 V232 M184 88 V232"/>
+            </g>
+          </g>
+
+          <!-- 6 Clickable Silicon Format Dies on Wafer -->
+          <g class="wafer-die" data-die="F32" transform="translate(68,92)">
+            <rect width="54" height="36"/><text x="27" y="22" text-anchor="middle">F32</text>
+          </g>
+          <g class="wafer-die" data-die="F16" transform="translate(133,92)">
+            <rect width="54" height="36"/><text x="27" y="22" text-anchor="middle">F16</text>
+          </g>
+          <g class="wafer-die" data-die="BF16" transform="translate(198,92)">
+            <rect width="54" height="36"/><text x="27" y="22" text-anchor="middle">BF16</text>
+          </g>
+          <g class="wafer-die is-active" data-die="Q8_0" transform="translate(68,166)">
+            <rect width="54" height="36"/><text x="27" y="22" text-anchor="middle">Q8_0</text>
+          </g>
+          <g class="wafer-die" data-die="Q4_0" transform="translate(133,166)">
+            <rect width="54" height="36"/><text x="27" y="22" text-anchor="middle">Q4_0</text>
+          </g>
+          <g class="wafer-die" data-die="Q4_K" transform="translate(198,166)">
+            <rect width="54" height="36"/><text x="27" y="22" text-anchor="middle">Q4_K</text>
+          </g>
+
+          <!-- Outer Reticle Ring -->
+          <path d="M160 16 A144 144 0 1 1 151 303.7 L160 293 L169 303.7 A144 144 0 0 1 160 16 Z" fill="none" stroke="url(#oxide-sheen)" stroke-width="2.4"/>
+        </svg>
+        <div class="wafer-caption" data-en="Click a silicon die on the 300mm wafer to probe live MoonBit quantization &amp; CPU graph execution" data-zh="点击 12 英寸单晶硅片上的任一晶粒，实时驱动 MoonBit 量化核与 CPU 计算图探针">Click a silicon die on the 300mm wafer to probe live MoonBit quantization &amp; CPU graph execution</div>
+      </div>
+    </section>
+
+    <!-- Live Wafer Probe Station (Real Compiled moonggml.js) -->
+    <section class="reticle-plate probe-bench" aria-live="polite">
+      <div class="probe-head">
+        <div>
+          <span class="reticle-code" style="margin:0" data-en="CLEANROOM PROBE STATION · COMPILED MOONGGML KERNELS" data-zh="无尘室晶粒探针台 · 浏览器实编 MOONGGML 内核">CLEANROOM PROBE STATION · COMPILED MOONGGML KERNELS</span>
         </div>
-        <div id="die-info" style="font-size:12px;color:#94a3b8;">F32: 32-bit IEEE float · full precision reference die</div>
+        <div class="die-selector">
+          <button class="die-pill" type="button" data-die="F32">F32 (0)</button>
+          <button class="die-pill" type="button" data-die="F16">F16 (1)</button>
+          <button class="die-pill" type="button" data-die="BF16">BF16 (30)</button>
+          <button class="die-pill is-active" type="button" data-die="Q8_0">Q8_0 (8)</button>
+          <button class="die-pill" type="button" data-die="Q4_0">Q4_0 (2)</button>
+          <button class="die-pill" type="button" data-die="Q4_K">Q4_K (12)</button>
+        </div>
+      </div>
+
+      <div class="probe-grid">
+        <div class="probe-metrics">
+          <div class="spec-rows">
+            <div class="spec-kv"><span data-en="Active Die / GGUF Code" data-zh="当前晶粒 / GGUF 编码">Active Die / GGUF Code</span><strong id="p-dtype">Q8_0 · #8</strong></div>
+            <div class="spec-kv"><span data-en="Elements / Block" data-zh="每块元素数">Elements / Block</span><strong id="p-blksz">32</strong></div>
+            <div class="spec-kv"><span data-en="Bytes / Block" data-zh="每块字节数">Bytes / Block</span><strong id="p-blkbytes">34 B</strong></div>
+            <div class="spec-kv"><span data-en="256-Elem Row Density" data-zh="256 维行字节与压缩比">256-Elem Row Density</span><strong id="p-density">272 B (3.76×)</strong></div>
+            <div class="spec-kv"><span data-en="Max Round-Trip |x - x̂|" data-zh="实测反量化最大绝对误差">Max Round-Trip |x - x̂|</span><strong id="p-err">0.004198</strong></div>
+            <div class="spec-kv"><span data-en="Planner Peak Allocation" data-zh="静态内存规划峰值">Planner Peak Allocation</span><strong id="p-plan">3 buffers, 48 B</strong></div>
+          </div>
+          <span class="reticle-code" data-en="PACKED SILICON BLOCK BYTES (FIRST 18 BYTES LE)" data-zh="晶圆块物理内存小端字节序预览 (前 18 字节)">PACKED SILICON BLOCK BYTES (FIRST 18 BYTES LE)</span>
+          <pre class="litho-pre" id="p-hex"></pre>
+        </div>
+
+        <div class="probe-console">
+          <div>
+            <span class="reticle-code" data-en="CPU SUBGRAPH EXECUTION (mul_mat → rms_norm → silu)" data-zh="CPU 计算图执行摘要 (mul_mat → rms_norm → silu)">CPU SUBGRAPH EXECUTION (mul_mat → rms_norm → silu)</span>
+            <pre class="litho-pre" id="p-graph"></pre>
+          </div>
+          <div>
+            <span class="reticle-code" data-en="MATERIALIZED TENSOR OUTPUT (@cpu.cpu)" data-zh="计算图输出张量实测值 (@cpu.cpu)">MATERIALIZED TENSOR OUTPUT (@cpu.cpu)</span>
+            <pre class="litho-pre" id="p-out"></pre>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="grid">
-      <article class="card">
-        <h3 data-zh="分块矩阵乘与量化" data-en="Tiled Matmul & Quant">分块矩阵乘与量化</h3>
-        <p data-zh="针对 Q4_K / Q8_0 / F16 块结构的零分配内积与分块累加内核。" data-en="Zero-alloc block dot-product and tiled matmul over Q4_K, Q8_0, and F16.">针对 Q4_K / Q8_0 / F16 块结构的零分配内积与分块累加内核。</p>
+    <!-- 4 Architectural Die Blocks Covering All 7 Packages -->
+    <section class="layer-matrix">
+      <article class="layer-die">
+        <span class="reticle-code">DIE 01 · TENSOR &amp; QUANT</span>
+        <h3 data-en="4D Strides &amp; 14 GGUF Blocks" data-zh="四维步长张量与 14 类量化块">4D Strides &amp; 14 GGUF Blocks</h3>
+        <p data-en="Exact GGUF type codes from F32/F16/BF16 to Q4_0, Q8_0, and Q2_K–Q6_K super-blocks, verified bit-for-bit against llama.cpp." data-zh="完整覆盖 F32/F16/BF16、Q4_0/Q8_0 与 Q2_K–Q6_K 超块解包与封装，与 llama.cpp 逐比特对齐。">Exact GGUF type codes from <code>F32</code>/<code>F16</code>/<code>BF16</code> to <code>Q4_0</code>, <code>Q8_0</code>, and <code>Q2_K</code>–<code>Q6_K</code> super-blocks.</p>
       </article>
-      <article class="card">
-        <h3 data-zh="计算图与算子调度" data-en="Compute Graph">计算图与算子调度</h3>
-        <p data-zh="拓扑调度 RoPE、RMSNorm、SiLU、Softmax 与 KV-Cache 张量视图。" data-en="Graph scheduler for RoPE, RMSNorm, SiLU, Softmax, and KV-cache views.">拓扑调度 RoPE、RMSNorm、SiLU、Softmax 与 KV-Cache 张量视图。</p>
+      <article class="layer-die">
+        <span class="reticle-code">DIE 02 · GRAPH</span>
+        <h3 data-en="Static Transformer Dataflow" data-zh="静态 Transformer 数据流图">Static Transformer Dataflow</h3>
+        <p data-en="Shape-checked Ctx builder covering mul_mat, get_rows, rms_norm, rope (Norm/NeoX + YaRN), soft_max, silu, gelu, and swiglu." data-zh="建图期即完成形状校验，涵盖矩阵乘、词表收集、RMSNorm、RoPE 旋转编码、SoftMax 与 SwiGLU。">Shape-checked <code>Ctx</code> builder covering <code>mul_mat</code>, <code>get_rows</code>, <code>rms_norm</code>, <code>rope</code>, <code>soft_max</code>, and <code>swiglu</code>.</p>
       </article>
-      <article class="card">
-        <h3 data-zh="四目标同构验证" data-en="4-Target Parity">四目标同构验证</h3>
-        <p data-zh="核心算子在 wasm、wasm-gc、js 与 native 上产出逐比特一致的基准结果。" data-en="Identical tensor kernels verified across wasm, wasm-gc, js, and native.">核心算子在 wasm、wasm-gc、js 与 native 上产出逐比特一致的基准结果。</p>
+      <article class="layer-die">
+        <span class="reticle-code">DIE 03 · PLAN &amp; SCHED</span>
+        <h3 data-en="Open Planner &amp; Multi-Backend Split" data-zh="开放内存规划与多后端切分">Open Planner &amp; Multi-Backend Split</h3>
+        <p data-en="Planner assigns intermediate lifetimes before execution while Sched partitions graphs into contiguous backend slices." data-zh="执行前由 Planner 统一分配中间张量缓冲，并由 Sched 按设备能力将计算图切分为连续执行段。"><code>Planner</code> assigns intermediate lifetimes while <code>Sched</code> partitions graphs across <code>Backend</code> devices.</p>
+      </article>
+      <article class="layer-die">
+        <span class="reticle-code">DIE 04 · CPU</span>
+        <h3 data-en="Dual SIMD &amp; Scalar Kernels" data-zh="128 位向量与标量双路径内核">Dual SIMD &amp; Scalar Kernels</h3>
+        <p data-en="Every arithmetic kernel is implemented over 128-bit SIMD vectors and pure scalar loops, cross-tested across all 70 reference cases." data-zh="核心算术算子同时提供 128 位 SIMD 向量化与纯标量两套实现，70 组基准语料双路同测。">Every arithmetic kernel runs over 128-bit vectors and scalar loops, cross-tested on all 70 corpus cases.</p>
       </article>
     </section>
 
-    <section class="api-box">
-      <h2 style="margin-top:0;" data-zh="API 索引" data-en="API Reference">API 索引</h2>
-      <div class="api-controls">
-        <input id="api-search" class="api-search" type="search" placeholder="Filter symbols..." />
+    <footer class="si-footer">
+      <span>moonggml · Apache-2.0</span>
+      <div class="si-footer-links">
+        <a href="./guide.html" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="./api.html" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonggml">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonggml">GitHub</a>
       </div>
-      <div id="api-list" class="api-list"></div>
-    </section>
-  </div>
-  <script>
-    window.initWorkshop = () => {
-      const info = document.getElementById("die-info");
-      const notes = {
-        F32: "F32: 32-bit IEEE float · full precision reference die",
-        F16: "F16: 16-bit half float · 2x bandwidth compaction",
-        Q8_0: "Q8_0: 32-elem block scale + int8 weights · near-lossless",
-        Q4_K: "Q4_K: super-block 4-bit quantization · 6.4x footprint reduction",
-      };
-      document.querySelectorAll("[data-die]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-die]").forEach((b) => b.classList.toggle("active", b === btn));
-          if (info) info.textContent = notes[btn.dataset.die] || "";
-        });
+    </footer>
+  </main>
+
+  <script type="module">
+    let activeDie = "Q8_0";
+    let engine = null;
+
+    function syncActiveUI() {
+      document.querySelectorAll("[data-die]").forEach((el) => {
+        el.classList.toggle("is-active", el.dataset.die === activeDie);
       });
-    };
+    }
+
+    function probe() {
+      syncActiveUI();
+      if (!engine) return;
+      const res = JSON.parse(engine.probe_wafer_die(activeDie));
+      if (!res.ok) return;
+      document.getElementById("p-dtype").textContent = `${res.dtype} · #${res.ggufCode}`;
+      document.getElementById("p-blksz").textContent = String(res.blockSize);
+      document.getElementById("p-blkbytes").textContent = `${res.blockBytes} B`;
+      document.getElementById("p-density").textContent = `${res.row256Bytes} B (${res.compression}×)`;
+      document.getElementById("p-err").textContent = Number(res.maxAbsErr).toFixed(6);
+      document.getElementById("p-plan").textContent = res.plan;
+      document.getElementById("p-hex").textContent = res.hexBytes;
+      document.getElementById("p-graph").textContent = res.graphSummary;
+      document.getElementById("p-out").textContent = `shape = 3x2 (F32)\nvalues = ${res.siluOut}`;
+    }
+
+    try {
+      engine = await import("./engine/moonggml.js");
+      probe();
+    } catch (err) {
+      document.getElementById("p-graph").textContent = "Run `moon build --target js --release src/examples/browser` (" + err.message + ")";
+    }
+
+    document.querySelectorAll("[data-die]").forEach((el) => {
+      el.addEventListener("click", () => {
+        activeDie = el.dataset.die;
+        probe();
+      });
+    });
   </script>
-  <script src="./scripts/site.js"></script>
 </body>
 </html>

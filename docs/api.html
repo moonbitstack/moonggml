@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Die Spec API — moonggml</title>
+  <meta name="description" content="Complete public API index for moonggml generated from pkg.generated.mbti." />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/wafer.css" />
+  <script src="./scripts/wafer.js"></script>
+</head>
+<body>
+  <header class="litho-bar">
+    <div class="litho-bar-inner">
+      <a class="si-brand" href="./" aria-label="moonggml home">
+        <img src="./assets/logo.svg" alt="" width="29" height="29" />
+        <span class="si-brand-word">moonggml</span>
+        <span class="si-lot-tag">300MM · &lt;100&gt; SI</span>
+      </a>
+      <nav class="si-nav" aria-label="Primary">
+        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./guide.html" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="./api.html" aria-current="page" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+      </nav>
+      <div class="si-ctls">
+        <button class="si-btn" id="si-theme-trigger" type="button" aria-label="Substrate mode">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><polygon points="8,4.2 11.8,8 8,11.8 4.2,8" fill="currentColor"/></svg>
+          <span id="si-theme-label">Auto</span>
+        </button>
+        <div class="si-pop" id="si-pop" role="dialog" aria-label="Theme and timezone">
+          <div class="si-pop-lbl" data-en="Substrate" data-zh="基底四态">Substrate</div>
+          <div class="si-pop-grid">
+            <button class="si-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="si-opt" type="button" data-theme-opt="light" data-en="Quartz" data-zh="石英掩膜">Quartz</button>
+            <button class="si-opt" type="button" data-theme-opt="dark" data-en="Silicon" data-zh="镜面单晶">Silicon</button>
+            <button class="si-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="定时切换">Timed</button>
+          </div>
+          <div class="si-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="si-tz" id="si-tz" aria-label="Timezone"></select>
+        </div>
+        <button class="si-btn" id="lang-toggle" type="button">中文</button>
+        <a class="si-btn" href="https://github.com/moonbitstack/moonggml" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="reticle-sheet">
+    <section class="si-sec">
+      <span class="reticle-code">v0.1.0 · 8 PACKAGES · 170 DECLARATIONS</span>
+      <h1 style="margin:0 0 0.45rem;font-size:2rem;font-family:var(--font-display)" data-en="Die Specification &amp; Kernel API" data-zh="晶圆子包与算子公开接口">Die Specification &amp; Kernel API</h1>
+      <p style="margin:0;color:var(--si-ink-soft)" data-en="Generated directly from pkg.generated.mbti and MoonBit /// documentation." data-zh="由各子包 pkg.generated.mbti 与源码 /// 文档注释直接生成。">Generated directly from <code>pkg.generated.mbti</code> and MoonBit <code>///</code> documentation.</p>
+    </section>
+
+    <div class="si-doc-grid">
+      <aside class="si-toc" aria-label="Packages">
+        <h4 data-en="Sub-Dies" data-zh="功能子包">Sub-Dies</h4>
+        <a href="#pkg-backend">moonggml/backend <small>(8)</small></a>
+        <a href="#pkg-cpu">moonggml/cpu <small>(5)</small></a>
+        <a href="#pkg-graph">moonggml/graph <small>(43)</small></a>
+        <a href="#pkg-root">moonggml <small>(21)</small></a>
+        <a href="#pkg-plan">moonggml/plan <small>(18)</small></a>
+        <a href="#pkg-quant">moonggml/quant <small>(4)</small></a>
+        <a href="#pkg-sched">moonggml/sched <small>(9)</small></a>
+        <a href="#pkg-tensor">moonggml/tensor <small>(62)</small></a>
+      </aside>
+
+      <div>
+        <input class="si-search" id="si-search" type="search" placeholder="Filter tensors, quant blocks, graph ops, or schedulers..." data-placeholder-en="Filter tensors, quant blocks, graph ops, or schedulers..." data-placeholder-zh="筛选张量、量化格式、计算图算子或调度接口..." aria-label="Filter declarations" />
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/backend" id="pkg-backend">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/backend</h2><span class="reticle-code" style="margin:0">8 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Slice {
+  backend : &amp;Backend
+  first : Int32
+  last : Int32
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Slice::backend(Self) -&gt; &amp;Backend</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Slice::contains(Self, Int32) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the slice holds the step at `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Slice::first(Self) -&gt; Int32</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Slice::last(Self) -&gt; Int32</pre>
+            <p class="decl-doc">One past the last step of the slice.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Slice::len(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many steps the slice holds.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Slice::new(backend~ : &amp;Backend, first~ : Int32, last~ : Int32) -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(open) trait Backend {
+  fn name(Self) -&gt; String
+  fn supports_op(Self, @graph.Op) -&gt; Bool
+  fn alloc(Self, @tensor.Tensor) -&gt; Unit raise @tensor.Refused
+  fn upload(Self, @tensor.Tensor, Bytes) -&gt; Unit raise @tensor.Refused
+  fn read_back(Self, @tensor.Tensor) -&gt; Bytes raise @tensor.Refused
+  fn compute(Self, @graph.Graph, Slice) -&gt; Unit raise @tensor.Refused
+}</pre>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/cpu" id="pkg-cpu">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/cpu</h2><span class="reticle-code" style="margin:0">5 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub let cpu : Cpu</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Cpu {
+  vector : Bool
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Cpu::new(vector? : Bool) -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Cpu::vector(Self) -&gt; Bool</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl @backend.Backend for Cpu</pre>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/graph" id="pkg-graph">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/graph</h2><span class="reticle-code" style="margin:0">43 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub let rope : Rope</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Ctx {
+  graph : Graph
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::add(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Element by element sum.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::argmax(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">The position of the largest number in each row of `a`, as I32.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::cont(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`a` laid out contiguously. A value this library produced already is, so this is a copy; it exists so a graph built elsewhere can say what it means.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::cpy(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">A copy of `a`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::gelu(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">The tanh form of the Gaussian error linear unit.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::get_rows(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`rows` of `a`, chosen by the integers in `ids`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::graph(Self) -&gt; Graph</pre>
+            <p class="decl-doc">The graph built so far.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::input(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Reads `tensor` from outside the graph: its numbers are already there, and no step produces it.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Element by element product.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`a[k, m] * b[k, n]` -&gt; `[m, n]`, with `a` allowed to be quantised. This is the shape a linear layer has: `a` holds the weights, one row of `k` per output, and `b` holds a batch of `n` inputs of length `k`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::new() -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::norm(Self, @tensor.Tensor, eps? : Float) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`(a - mean(a)) / sqrt(variance(a) + eps)`, over the first dimension of every row.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::permute(Self, @tensor.Tensor, axes~ : Array[Int32]) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Reorders the dimensions: result dimension `i` reads source dimension `axes[i]`. Three or four axes; the ones left out keep their place.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::reshape(Self, @tensor.Tensor, ne~ : Array[Int32]) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">The same elements under another shape, for a caller changing the rank rather than taking a view of a buffer.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::rms_norm(Self, @tensor.Tensor, eps? : Float) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`a / sqrt(mean(a * a) + eps)`, over the first dimension of every row.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::rope(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Turns `a` at the positions in `pos`, which is an I32 value with one position per token.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::scale(Self, @tensor.Tensor, scale? : Float) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Every number times a constant.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::silu(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`a / (1 + exp(-a))`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::soft_max(Self, @tensor.Tensor, mask? : @tensor.Tensor, scale? : Float) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">A soft maximum over the first dimension of every row, times `scale` first and with `mask` added when there is one.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::swiglu(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">`silu(a) * gate`: what a gated feed-forward layer multiplies.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::transpose(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">Swaps the first two dimensions.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::view(Self, @tensor.Tensor, ne~ : Array[Int32]) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">The same elements under another shape.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Ctx::zeros(Self, dtype~ : @tensor.Dtype, ne~ : Array[Int32], name? : String) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+            <p class="decl-doc">An input whose numbers are all zero, for a caller that fills them at run time, such as a cache that grows one token at a time.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Graph {
+  nodes : Array[Node]
+  inputs : Array[@tensor.Tensor]
+  outputs : Array[@tensor.Tensor]
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::inputs(Self) -&gt; Array[@tensor.Tensor]</pre>
+            <p class="decl-doc">The values the graph reads from outside.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::len(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many steps the graph has.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::new() -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::node(Self, Int32) -&gt; Node raise @tensor.Refused</pre>
+            <p class="decl-doc">The step at `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::nodes(Self) -&gt; Array[Node]</pre>
+            <p class="decl-doc">Every step, in order.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::outputs(Self) -&gt; Array[@tensor.Tensor]</pre>
+            <p class="decl-doc">The values the caller asked to keep.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Graph::summary(Self) -&gt; String</pre>
+            <p class="decl-doc">The steps as one line, for a log: `mul_mat -&gt; rms_norm -&gt; silu`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Node {
+  op : Op
+  src : Array[@tensor.Tensor]
+  dst : @tensor.Tensor
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Node::dst(Self) -&gt; @tensor.Tensor</pre>
+            <p class="decl-doc">The value the step writes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Node::new(op~ : Op, src~ : Array[@tensor.Tensor], dst~ : @tensor.Tensor) -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Node::op(Self) -&gt; Op</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Node::src(Self) -&gt; Array[@tensor.Tensor]</pre>
+            <p class="decl-doc">The values the step reads, in the order the operation names them.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum Op {
+  GetRows
+  MulMat
+  Add
+  Mul
+  Scale(Float)
+  RmsNorm(Float)
+  Norm(Float)
+  Rope(Rope)
+  SoftMax(Float)
+  Silu
+  Gelu
+  SwiGlu
+  Cpy
+  Cont
+  Permute(Array[Int32])
+  Transpose
+  View(Array[Int32])
+  Reshape(Array[Int32])
+  ArgMax
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Op::name(Self) -&gt; String</pre>
+            <p class="decl-doc">The name an operation goes by in a log and in a refusal.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Op::out_dtype(Self, Array[@tensor.Dtype]) -&gt; @tensor.Dtype</pre>
+            <p class="decl-doc">The type a value of the operation has, given the types of its inputs.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) struct Rope {
+  n_dims : Int32
+  mode : RopeMode
+  freq_base : Float
+  freq_scale : Float
+  ext_factor : Float
+  attn_factor : Float
+  beta_fast : Float
+  beta_slow : Float
+  n_ctx_orig : Int32
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum RopeMode {
+  Norm
+  NeoX
+}</pre>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml" id="pkg-root">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml</h2><span class="reticle-code" style="margin:0">21 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @cpu {type Cpu}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @graph {type Ctx}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @tensor {type Dtype}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @plan {type Fresh}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @graph {type Graph}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @tensor {type HostStorage}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @graph {type Node}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @graph {type Op}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @plan {type Passes}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @plan {type Plan}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @tensor {type Refused}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @graph {type Rope}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @graph {type RopeMode}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @sched {type Sched}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @backend {type Slice}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @plan {type Slot}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @tensor {type Tensor}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @backend {trait Backend}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @plan {trait Pass}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @plan {trait Planner}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub using @tensor {trait Storage}</pre>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/plan" id="pkg-plan">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/plan</h2><span class="reticle-code" style="margin:0">18 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub let fresh : Fresh</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Fresh {
+  align : Int32
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Fresh::new(align? : Int32) -&gt; Self raise @tensor.Refused</pre>
+            <p class="decl-doc">Buffers padded to `align` bytes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Fresh::plan(Self, graph~ : @graph.Graph) -&gt; Plan</pre>
+            <p class="decl-doc">The plan for `graph`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl Planner for Fresh</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Passes {
+  list : Array[&amp;Pass]
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Passes::len(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many passes there are.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Passes::none() -&gt; Self</pre>
+            <p class="decl-doc">No passes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Passes::of(list~ : Array[&amp;Pass]) -&gt; Self</pre>
+            <p class="decl-doc">These passes, in this order.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Passes::run(Self, graph~ : @graph.Graph) -&gt; @graph.Graph</pre>
+            <p class="decl-doc">Runs each pass over the result of the one before.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Plan {
+  slots : Array[Slot]
+  peak_bytes : Int32
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Plan::new(slots~ : Array[Slot]) -&gt; Self</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Plan::peak_bytes(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many bytes are alive at the busiest moment.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Plan::slots(Self) -&gt; Array[Slot]</pre>
+            <p class="decl-doc">The buffers, in step order.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl Show for Plan</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) struct Slot {
+  tensor : @tensor.Tensor
+  bytes : Int32
+  first : Int32
+  last : Int32
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(open) trait Pass {
+  fn name(Self) -&gt; String
+  fn run(Self, graph~ : @graph.Graph) -&gt; @graph.Graph
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(open) trait Planner {
+  fn plan(Self, graph~ : @graph.Graph) -&gt; Plan
+}</pre>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/quant" id="pkg-quant">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/quant</h2><span class="reticle-code" style="margin:0">4 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn dequantize_into(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Float], dst_index? : Int32, n~ : Int32) -&gt; Unit raise @tensor.Refused</pre>
+            <p class="decl-doc">Writes the numbers of `n` elements, starting at byte `offset` of `image`, into `dst` as floats starting at `dst_index`. The blocks are read in the order the format stores them, so a row of Q4_0 values comes out interleaved across the two halves of each block, which is the order every kernel downstream expects.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn dequantize_into_image(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Byte], dst_index? : Int32, n~ : Int32) -&gt; Unit raise @tensor.Refused</pre>
+            <p class="decl-doc">Writes the numbers of `n` elements as floats into a byte image, starting at element `dst_index`. A kernel that keeps a row of floats in an image uses this to unpack a row of blocks into it.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn dequantize_row(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, n~ : Int32) -&gt; Array[Float] raise @tensor.Refused</pre>
+            <p class="decl-doc">The numbers of `n` elements read from byte `offset` of `image`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn quantize_into(dtype~ : @tensor.Dtype, values~ : ArrayView[Float], image~ : FixedArray[Byte], offset? : Int32) -&gt; Unit raise @tensor.Refused</pre>
+            <p class="decl-doc">Writes `values` into byte `offset` of `image` as `dtype`. Only Q8_0 and Q4_0 have a writer: those are the two a caller has to produce to build a quantised tensor from scratch. The other layouts are read only, because they come from a file that was written elsewhere.</p>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/sched" id="pkg-sched">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/sched</h2><span class="reticle-code" style="margin:0">9 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Sched {
+  backends : Array[&amp;@backend.Backend]
+  planner : &amp;@plan.Planner
+  mut plan : @plan.Plan?
+  placements : Array[Placement]
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::backends(Self) -&gt; Array[&amp;@backend.Backend]</pre>
+            <p class="decl-doc">The backends, in the order they were given.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::compute(Self, graph~ : @graph.Graph) -&gt; Unit raise @tensor.Refused</pre>
+            <p class="decl-doc">Runs the graph: reserves what the plan asks for, then hands each slice to its backend.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::fresh(backends~ : Array[&amp;@backend.Backend]) -&gt; Self raise @tensor.Refused</pre>
+            <p class="decl-doc">A schedule over these backends, with one buffer per value.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::new(backends~ : Array[&amp;@backend.Backend], planner~ : &amp;@plan.Planner) -&gt; Self raise @tensor.Refused</pre>
+            <p class="decl-doc">A schedule over these backends, planned by `planner`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::plan(Self) -&gt; @plan.Plan?</pre>
+            <p class="decl-doc">The plan in force, or `None` before anything was reserved.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::reserve(Self, graph~ : @graph.Graph) -&gt; @plan.Plan raise @tensor.Refused</pre>
+            <p class="decl-doc">Plans the graph and gives every value its memory. Reserving twice is harmless: a value that already has a place keeps it.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::set_tensor_backend(Self, tensor~ : @tensor.Tensor, backend~ : &amp;@backend.Backend) -&gt; Unit raise @tensor.Refused</pre>
+            <p class="decl-doc">Pins a value to a backend. Without a placement a value goes to the first backend that takes the step writing it, which with one backend is the only answer.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Sched::split(Self, graph~ : @graph.Graph) -&gt; Array[@backend.Slice] raise @tensor.Refused</pre>
+            <p class="decl-doc">Cuts the graph into runs of steps that one backend takes. The steps keep their order; a boundary appears where the backend changes.</p>
+          </div>
+        </section>
+        <section class="si-sec" data-pkg="moonbitstack/moonggml/tensor" id="pkg-tensor">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--si-kerf);padding-bottom:0.5rem;margin-bottom:0.75rem"><h2 style="margin:0;font-size:1.08rem">moonbitstack/moonggml/tensor</h2><span class="reticle-code" style="margin:0">62 items</span></div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn bf16_to_f32(Int32) -&gt; Float</pre>
+            <p class="decl-doc">The number a truncated 32-bit float pattern stands for.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn f16_to_f32(Int32) -&gt; Float</pre>
+            <p class="decl-doc">The number a 16-bit float pattern stands for.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn f32_to_bf16_bits(Float) -&gt; Int32</pre>
+            <p class="decl-doc">The truncated pattern nearest to `value`, ties to even.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn f32_to_f16_bits(Float) -&gt; Int32</pre>
+            <p class="decl-doc">The 16-bit pattern nearest to `value`, ties to even. Values beyond the range of the format become infinities, and values below it become subnormals down to 2^-24 before flushing to zero, which is what the hardware and the reference implementation do.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_f16(FixedArray[Byte], Int32) -&gt; Float</pre>
+            <p class="decl-doc">Sixteen bits of a 16-bit float pattern, as its number.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_f32_at(FixedArray[Byte], Int32) -&gt; Float</pre>
+            <p class="decl-doc">The float at element `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_i32_at(FixedArray[Byte], Int32) -&gt; Int32</pre>
+            <p class="decl-doc">The 32-bit integer at element `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_i8(FixedArray[Byte], Int32) -&gt; Int32</pre>
+            <p class="decl-doc">One byte, as a number from -128 to 127.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_u16_le(FixedArray[Byte], Int32) -&gt; Int32</pre>
+            <p class="decl-doc">Two bytes, little endian.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_u32_le(FixedArray[Byte], Int32) -&gt; UInt32</pre>
+            <p class="decl-doc">Four bytes, little endian.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn read_u8(FixedArray[Byte], Int32) -&gt; Int32</pre>
+            <p class="decl-doc">One byte, as a number from 0 to 255.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn write_f32_at(FixedArray[Byte], Int32, Float) -&gt; Unit</pre>
+            <p class="decl-doc">Writes the float at element `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn write_i32_at(FixedArray[Byte], Int32, Int32) -&gt; Unit</pre>
+            <p class="decl-doc">Writes the 32-bit integer at element `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn write_u16_le(FixedArray[Byte], Int32, Int32) -&gt; Unit</pre>
+            <p class="decl-doc">Writes two bytes, little endian.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn write_u32_le(FixedArray[Byte], Int32, UInt32) -&gt; Unit</pre>
+            <p class="decl-doc">Writes four bytes, little endian.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn write_u8(FixedArray[Byte], Int32, Int32) -&gt; Unit</pre>
+            <p class="decl-doc">Writes one byte.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) suberror Refused {
+  Refused(String)
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl Show for Refused</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(all) enum Dtype {
+  F32
+  F16
+  Q4_0
+  Q4_1
+  Q5_0
+  Q5_1
+  Q8_0
+  Q2_K
+  Q3_K
+  Q4_K
+  Q5_K
+  Q6_K
+  I32
+  BF16
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::block_bytes(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many bytes one block occupies: the element size for the plain types, the size the layout pads each block to otherwise.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::block_size(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many elements one block holds: one for the plain types, 32 for the five-bit and smaller formats, 256 for the K-quants.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::code(Self) -&gt; Int32</pre>
+            <p class="decl-doc">The code the format and the reference implementation use.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::is_float(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the type stores floating point numbers, quantised or not.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::is_quantized(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the type stores quantised blocks rather than plain elements.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::of(Int32) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">The type a code names.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Dtype::row_bytes(Self, Int32) -&gt; Int32 raise Refused</pre>
+            <p class="decl-doc">How many bytes a row of `n` elements takes. A quantised row has to fill whole blocks; a row of 33 Q4_0 values has no layout and is refused rather than padded, because the padding would travel with the tensor into every kernel.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl Show for Dtype</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct HostStorage {
+  image : FixedArray[Byte]
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn HostStorage::bytes(Self) -&gt; Bytes</pre>
+            <p class="decl-doc">A copy of the bytes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn HostStorage::image(Self) -&gt; FixedArray[Byte]</pre>
+            <p class="decl-doc">The image, for a caller that already knows the storage is on the host.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn HostStorage::new(byte_len~ : Int32) -&gt; Self</pre>
+            <p class="decl-doc">A host buffer of `byte_len` zeroed bytes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn HostStorage::of_bytes(bytes~ : Bytes) -&gt; Self</pre>
+            <p class="decl-doc">A host buffer holding a copy of `bytes`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn HostStorage::of_image(image~ : FixedArray[Byte]) -&gt; Self</pre>
+            <p class="decl-doc">A host buffer over an image the caller already owns. The image is used as it is, not copied.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl Storage for HostStorage</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub struct Tensor {
+  dtype : Dtype
+  ne : Array[Int32]
+  nb : Array[Int32]
+  name : String
+  mut storage : &amp;Storage?
+}</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::byte_len(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many bytes the tensor holds.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::bytes(Self) -&gt; Bytes raise Refused</pre>
+            <p class="decl-doc">A copy of the bytes.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::clear_storage(Self) -&gt; Unit</pre>
+            <p class="decl-doc">Drops the storage, so the numbers are gone but the shape is not.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::dtype(Self) -&gt; Dtype</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::f32_at(Self, Int32) -&gt; Float raise Refused</pre>
+            <p class="decl-doc">The float at element `index`.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::from_f32(ne~ : Array[Int32], data~ : Array[Float], name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">A float tensor holding `data` in host memory.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::from_f32_bits(ne~ : Array[Int32], bits~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">A float tensor holding the values whose bit patterns are in `bits`. The pattern is the value: nothing is rounded on the way in, so a test can name the exact input a reference produced.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::from_i32(ne~ : Array[Int32], data~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">An integer tensor holding `data` in host memory.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::image(Self) -&gt; FixedArray[Byte] raise Refused</pre>
+            <p class="decl-doc">The bytes, which only a tensor whose numbers are on the host has.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::is_contiguous(Self) -&gt; Bool</pre>
+            <p class="decl-doc">Whether the tensor is one contiguous run of blocks, which is the only layout the kernels accept.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::is_quantized(Self) -&gt; Bool</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::n_elements(Self) -&gt; Int32</pre>
+            <p class="decl-doc">How many elements the tensor holds.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::name(Self) -&gt; String</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::nb(Self) -&gt; Array[Int32]</pre>
+            <p class="decl-doc">The four strides, in bytes. The first stride is the size of one block for a quantised tensor, so a row is `ne[0] / block_size` of them.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::ne(Self) -&gt; Array[Int32]</pre>
+            <p class="decl-doc">The four dimensions, padded with ones.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::new(dtype~ : Dtype, ne~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">A tensor with no numbers yet: the shape and type are checked, the strides are derived, the storage is left for a backend to fill.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::of_bytes(dtype~ : Dtype, ne~ : Array[Int32], bytes~ : Bytes, name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">A tensor of any type over bytes the caller already has.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::of_image(dtype~ : Dtype, ne~ : Array[Int32], image~ : FixedArray[Byte], name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">A tensor of any type over an image the caller already has. The image is used as it is, so a caller that fills it later fills the tensor.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::set_storage(Self, &amp;Storage) -&gt; Unit</pre>
+            <p class="decl-doc">Points the tensor at storage. A backend calls this once it has allocated.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::shape_text(Self) -&gt; String</pre>
+            <p class="decl-doc">The shape as it is written in a log: `2x3x128`, trailing ones left off.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::storage(Self) -&gt; &amp;Storage?</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::to_f32(Self) -&gt; Array[Float] raise Refused</pre>
+            <p class="decl-doc">The numbers as floats, in the order they are stored.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::to_i32(Self) -&gt; Array[Int32] raise Refused</pre>
+            <p class="decl-doc">The integers, in the order they are stored.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::with_name(Self, name~ : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">The name a later copy carries, for a graph that wants to point at the value it was built from.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub fn Tensor::with_storage(dtype~ : Dtype, ne~ : Array[Int32], storage~ : &amp;Storage, name? : String) -&gt; Self raise Refused</pre>
+            <p class="decl-doc">A tensor over storage a backend allocated.</p>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub impl @debug.Debug for Tensor</pre>
+          </div>
+          <div class="decl-row">
+            <pre class="decl-sig" data-nocheck>pub(open) trait Storage {
+  fn byte_len(Self) -&gt; Int32
+  fn host_image(Self) -&gt; FixedArray[Byte]?
+}</pre>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="si-footer">
+      <span>moonggml · Apache-2.0</span>
+      <div class="si-footer-links">
+        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./guide.html" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonggml">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonggml">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

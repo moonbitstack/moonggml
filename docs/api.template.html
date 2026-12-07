@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Die Spec API — moonggml</title>
+  <meta name="description" content="Complete public API index for moonggml generated from pkg.generated.mbti." />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/wafer.css" />
+  <script src="./scripts/wafer.js"></script>
+</head>
+<body>
+  <header class="litho-bar">
+    <div class="litho-bar-inner">
+      <a class="si-brand" href="./" aria-label="moonggml home">
+        <img src="./assets/logo.svg" alt="" width="29" height="29" />
+        <span class="si-brand-word">moonggml</span>
+        <span class="si-lot-tag">300MM · &lt;100&gt; SI</span>
+      </a>
+      <nav class="si-nav" aria-label="Primary">
+        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./guide.html" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="./api.html" aria-current="page" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+      </nav>
+      <div class="si-ctls">
+        <button class="si-btn" id="si-theme-trigger" type="button" aria-label="Substrate mode">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><polygon points="8,4.2 11.8,8 8,11.8 4.2,8" fill="currentColor"/></svg>
+          <span id="si-theme-label">Auto</span>
+        </button>
+        <div class="si-pop" id="si-pop" role="dialog" aria-label="Theme and timezone">
+          <div class="si-pop-lbl" data-en="Substrate" data-zh="基底四态">Substrate</div>
+          <div class="si-pop-grid">
+            <button class="si-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="si-opt" type="button" data-theme-opt="light" data-en="Quartz" data-zh="石英掩膜">Quartz</button>
+            <button class="si-opt" type="button" data-theme-opt="dark" data-en="Silicon" data-zh="镜面单晶">Silicon</button>
+            <button class="si-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="定时切换">Timed</button>
+          </div>
+          <div class="si-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="si-tz" id="si-tz" aria-label="Timezone"></select>
+        </div>
+        <button class="si-btn" id="lang-toggle" type="button">中文</button>
+        <a class="si-btn" href="https://github.com/moonbitstack/moonggml" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="reticle-sheet">
+    <section class="si-sec">
+      <span class="reticle-code">v<!-- VERSION --> · <!-- PKG_COUNT --> PACKAGES · <!-- ITEM_COUNT --> DECLARATIONS</span>
+      <h1 style="margin:0 0 0.45rem;font-size:2rem;font-family:var(--font-display)" data-en="Die Specification &amp; Kernel API" data-zh="晶圆子包与算子公开接口">Die Specification &amp; Kernel API</h1>
+      <p style="margin:0;color:var(--si-ink-soft)" data-en="Generated directly from pkg.generated.mbti and MoonBit /// documentation." data-zh="由各子包 pkg.generated.mbti 与源码 /// 文档注释直接生成。">Generated directly from <code>pkg.generated.mbti</code> and MoonBit <code>///</code> documentation.</p>
+    </section>
+
+    <div class="si-doc-grid">
+      <aside class="si-toc" aria-label="Packages">
+        <h4 data-en="Sub-Dies" data-zh="功能子包">Sub-Dies</h4>
+        <!-- PKG_NAV -->
+      </aside>
+
+      <div>
+        <input class="si-search" id="si-search" type="search" placeholder="Filter tensors, quant blocks, graph ops, or schedulers..." data-placeholder-en="Filter tensors, quant blocks, graph ops, or schedulers..." data-placeholder-zh="筛选张量、量化格式、计算图算子或调度接口..." aria-label="Filter declarations" />
+<!-- GENERATED_API -->
+      </div>
+    </div>
+
+    <footer class="si-footer">
+      <span>moonggml · Apache-2.0</span>
+      <div class="si-footer-links">
+        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./guide.html" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonggml">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonggml">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

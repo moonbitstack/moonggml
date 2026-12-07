@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Process Manual — moonggml</title>
+  <meta name="description" content="Verified MoonBit usage guide for moonggml: computation graphs, schedulers, block quantization, and RoPE rotary embeddings." />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/wafer.css" />
+  <script src="./scripts/wafer.js"></script>
+</head>
+<body>
+  <header class="litho-bar">
+    <div class="litho-bar-inner">
+      <a class="si-brand" href="./" aria-label="moonggml home">
+        <img src="./assets/logo.svg" alt="" width="29" height="29" />
+        <span class="si-brand-word">moonggml</span>
+        <span class="si-lot-tag">300MM · &lt;100&gt; SI</span>
+      </a>
+      <nav class="si-nav" aria-label="Primary">
+        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./guide.html" aria-current="page" data-en="Process Manual" data-zh="算子工艺">Process Manual</a>
+        <a href="./api.html" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+      </nav>
+      <div class="si-ctls">
+        <button class="si-btn" id="si-theme-trigger" type="button" aria-label="Substrate mode">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><polygon points="8,4.2 11.8,8 8,11.8 4.2,8" fill="currentColor"/></svg>
+          <span id="si-theme-label">Auto</span>
+        </button>
+        <div class="si-pop" id="si-pop" role="dialog" aria-label="Theme and timezone">
+          <div class="si-pop-lbl" data-en="Substrate" data-zh="基底四态">Substrate</div>
+          <div class="si-pop-grid">
+            <button class="si-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="si-opt" type="button" data-theme-opt="light" data-en="Quartz" data-zh="石英掩膜">Quartz</button>
+            <button class="si-opt" type="button" data-theme-opt="dark" data-en="Silicon" data-zh="镜面单晶">Silicon</button>
+            <button class="si-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="定时切换">Timed</button>
+          </div>
+          <div class="si-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
+          <select class="si-tz" id="si-tz" aria-label="Timezone"></select>
+        </div>
+        <button class="si-btn" id="lang-toggle" type="button">中文</button>
+        <a class="si-btn" href="https://github.com/moonbitstack/moonggml" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="reticle-sheet">
+    <section class="si-sec">
+      <span class="reticle-code" data-en="CI-VERIFIED SILICON RECIPES" data-zh="CI 实测编译与执行手册">CI-VERIFIED SILICON RECIPES</span>
+      <h1 style="margin:0 0 0.45rem;font-size:2rem;font-family:var(--font-display)" data-en="Tensor &amp; Graph Process Manual" data-zh="张量量化与计算图工艺手册">Tensor &amp; Graph Process Manual</h1>
+      <p style="margin:0;color:var(--si-ink-soft)" data-en="Every MoonBit block below is compiled and executed with --deny-warn by scripts/check_snippets.py." data-zh="以下每段 MoonBit 代码均由 scripts/check_snippets.py 在 CI 中开启 --deny-warn 编译并执行断言。">Every MoonBit block below is compiled and executed with <code>--deny-warn</code> by <code>scripts/check_snippets.py</code>.</p>
+    </section>
+
+    <div class="si-doc-grid">
+      <aside class="si-toc" aria-label="Sections">
+        <h4 data-en="Process Steps" data-zh="工艺章节">Process Steps</h4>
+        <a href="#g-graph" data-en="Graph &amp; Schedule" data-zh="建图、内存规划与计算">Graph &amp; Schedule</a>
+        <a href="#g-quant" data-en="Block Quantization" data-zh="块量化封装与解包">Block Quantization</a>
+        <a href="#g-rope" data-en="Rotary Embeddings" data-zh="RoPE 旋转位置编码">Rotary Embeddings</a>
+      </aside>
+
+      <div>
+        <article class="si-sec" id="g-graph">
+          <span class="reticle-code">STEP 01</span>
+          <h2 data-en="Building, Reserving &amp; Running a Transformer Subgraph" data-zh="构建、规划并执行计算图">Building, Reserving &amp; Running a Transformer Subgraph</h2>
+          <p data-en="Ctx records immutable tensor steps; Sched::reserve assigns peak-planned buffers and Sched::compute dispatches slices to @cpu.cpu." data-zh="Ctx 记录带形状校验的计算节点，Sched::reserve 完成内存规划，Sched::compute 将分片交由 @cpu.cpu 执行。"><code>Ctx</code> records shape-checked steps; <code>Sched::reserve</code> assigns buffers and <code>Sched::compute</code> runs slices on <code>@cpu.cpu</code>.</p>
+          <pre class="litho-pre" style="margin-bottom:0.8rem" data-nocheck>moon add moonbitstack/moonggml</pre>
+          <pre class="litho-pre" data-lang="mbt">let ctx = @graph.Ctx::new()
+let w = @tensor.Tensor::from_f32(ne = [3, 2], data = [1.0, 0.0, 0.0, 0.0, 1.0, 1.0])
+let x = @tensor.Tensor::from_f32(ne = [3, 2], data = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+let out = ctx.silu(ctx.rms_norm(ctx.mul_mat(ctx.input(w), ctx.input(x))))
+let _ = ctx.output(out)
+
+let backend : &amp;@backend.Backend = @cpu.cpu
+let sched = @sched.Sched::fresh(backends = [backend])
+let plan = sched.reserve(graph = ctx.graph())
+sched.compute(graph = ctx.graph())
+assert_eq(out.shape_text(), "2x2")
+assert_eq(Show::to_string(plan), "3 buffers, 32 bytes at peak")</pre>
+        </article>
+
+        <article class="si-sec" id="g-quant">
+          <span class="reticle-code">STEP 02</span>
+          <h2 data-en="Packing &amp; Unpacking Q8_0 / Q4_0 Weight Blocks" data-zh="Q8_0 与 Q4_0 量化块读写">Packing &amp; Unpacking Q8_0 / Q4_0 Weight Blocks</h2>
+          <p data-en="quantize_into writes exact GGUF block layouts into FixedArray[Byte] and dequantize_row reconstructs single-precision rows." data-zh="quantize_into 按标准 GGUF 块布局写入字节数组，dequantize_row 还原为单精度浮点向量。"><code>quantize_into</code> writes exact GGUF block layouts and <code>dequantize_row</code> reconstructs single-precision rows.</p>
+          <pre class="litho-pre" data-lang="mbt">let source : Array[Float] = Array::make(64, 0.5)
+let blocks = FixedArray::make(@tensor.Q8_0.row_bytes(64), b'\x00')
+@quant.quantize_into(dtype = @tensor.Q8_0, values = source[:], image = blocks)
+let back = @quant.dequantize_row(dtype = @tensor.Q8_0, image = blocks, n = 64)
+assert_eq((back[0] - 0.5F).abs() &lt;= 0.00004F, true)</pre>
+        </article>
+
+        <article class="si-sec" id="g-rope">
+          <span class="reticle-code">STEP 03</span>
+          <h2 data-en="Rotary Position Embeddings &amp; Scalar Reference CPU" data-zh="RoPE 旋转位置编码与双路径校验">Rotary Position Embeddings &amp; Scalar Reference CPU</h2>
+          <p data-en="Apply RoPE across feature-head-token tensors and cross-verify against Cpu::new(vector = false)." data-zh="在特征-注意力头-词元三维张量上施加 RoPE 旋转，并可切换纯标量 CPU 后端做交叉核对。">Apply <code>rope</code> across feature-head-token tensors and cross-verify against <code>@cpu.Cpu::new(vector = false)</code>.</p>
+          <pre class="litho-pre" data-lang="mbt">let ctx2 = @graph.Ctx::new()
+let x2 = @tensor.Tensor::from_f32(ne = [4, 1, 2], data = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
+let pos = @tensor.Tensor::from_i32(ne = [2], data = [0, 1])
+let turned = ctx2.output(ctx2.rope(ctx2.input(x2), ctx2.input(pos)))
+let scalar_cpu : &amp;@backend.Backend = @cpu.Cpu::new(vector = false)
+let s2 = @sched.Sched::fresh(backends = [scalar_cpu])
+let _ = s2.reserve(graph = ctx2.graph())
+s2.compute(graph = ctx2.graph())
+assert_eq(turned.ne(), [4, 1, 2, 1])</pre>
+        </article>
+      </div>
+    </div>
+
+    <footer class="si-footer">
+      <span>moonggml · Apache-2.0</span>
+      <div class="si-footer-links">
+        <a href="./" data-en="Wafer Reticle" data-zh="晶圆图谱">Wafer Reticle</a>
+        <a href="./api.html" data-en="Die Spec API" data-zh="接口规格">Die Spec API</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonggml">mooncakes.io</a>
+        <a href="https://github.com/moonbitstack/moonggml">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

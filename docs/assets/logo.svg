@@ -1,22 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="moonggml">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moonggml">
+  <title>moonggml</title>
   <defs>
-    <linearGradient id="wafer" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#334155"/>
-      <stop offset="50%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+    <radialGradient id="wf-si" cx="34%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#4b607f"/>
+      <stop offset="52%" stop-color="#233146"/>
+      <stop offset="100%" stop-color="#0f1726"/>
+    </radialGradient>
+    <linearGradient id="wf-film" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="48%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
     </linearGradient>
-    <linearGradient id="irid" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35"/>
+    <linearGradient id="wf-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#d97706"/>
     </linearGradient>
   </defs>
-  <circle cx="60" cy="60" r="50" fill="url(#wafer)" stroke="#64748b" stroke-width="2"/>
-  <circle cx="60" cy="60" r="46" fill="url(#irid)"/>
-  <g stroke="#94a3b8" stroke-width="0.9" fill="none" opacity="0.65">
-    <rect x="28" y="28" width="16" height="16"/><rect x="44" y="28" width="16" height="16"/><rect x="60" y="28" width="16" height="16"/><rect x="76" y="28" width="16" height="16"/>
-    <rect x="28" y="44" width="16" height="16"/><rect x="44" y="44" width="16" height="16"/><rect x="60" y="44" width="16" height="16"/><rect x="76" y="44" width="16" height="16"/>
-    <rect x="28" y="60" width="16" height="16"/><rect x="44" y="60" width="16" height="16"/><rect x="60" y="60" width="16" height="16"/><rect x="76" y="60" width="16" height="16"/>
-    <rect x="28" y="76" width="16" height="16"/><rect x="44" y="76" width="16" height="16"/><rect x="60" y="76" width="16" height="16"/><rect x="76" y="76" width="16" height="16"/>
-  </g>
+  <!-- 300mm SEMI V-notched monocrystalline silicon wafer disc -->
+  <path d="M64 10 A54 54 0 1 1 58.5 117.7 L64 111 L69.5 117.7 A54 54 0 0 1 64 10 Z" fill="url(#wf-si)" stroke="url(#wf-film)" stroke-width="2.6"/>
+  <!-- Silky thin-film oxide interference crescent waves across specular silicon -->
+  <path d="M22 52 C36 26 70 18 98 34 C74 28 44 38 26 66 Z" fill="url(#wf-film)" opacity="0.72"/>
+  <path d="M30 88 C50 104 84 100 104 74 C86 90 56 94 34 78 Z" fill="url(#wf-film)" opacity="0.52"/>
+  <!-- Subtle wafer scribe-line reticle arcs -->
+  <path d="M24 64 H104 M64 22 V102" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="1.1"/>
+  <!-- Illuminated 24K gold wire-bonded active tensor die -->
+  <polygon points="64,43 85,64 64,85 43,64" fill="url(#wf-gold)"/>
+  <polygon points="64,51 77,64 64,77 51,64" fill="#111a2b"/>
+  <circle cx="64" cy="64" r="4.2" fill="#fde047"/>
 </svg>

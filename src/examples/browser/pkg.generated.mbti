@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/examples/browser"
+
+// Values
+pub fn probe_wafer_die(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

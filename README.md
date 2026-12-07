@@ -1,6 +1,12 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" width="88" height="88" alt="moonggml logo" />
+</p>
+
 # moonggml
 
 Tensors, the graph you build from them, and the schedule that runs it.
+
+Documentation & live wafer reticle: **https://moonbitstack.github.io/moonggml/**
 
 A tensor is a type, up to four dimensions, the strides that walk them, and a
 handle on where the numbers are. A graph is a list of steps that each read values
