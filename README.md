@@ -1,12 +1,23 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="88" height="88" alt="moonggml logo" />
+  <img src="docs/assets/logo.svg" width="104" height="104" alt="moonggml" />
 </p>
 
-# moonggml
+<h1 align="center">moonggml</h1>
 
-Tensors, the graph you build from them, and the schedule that runs it.
+<p align="center">
+  Tensors, the graph you build from them, and the schedule that runs it.
+</p>
 
-Documentation & live wafer reticle: **https://moonbitstack.github.io/moonggml/**
+<p align="center">
+  <a href="https://moonbitstack.github.io/moonggml/"><kbd>Wafer reticle</kbd></a>
+  <a href="https://moonbitstack.github.io/moonggml/guide.html"><kbd>Process manual</kbd></a>
+  <a href="https://moonbitstack.github.io/moonggml/api.html"><kbd>Die spec</kbd></a>
+  <a href="https://mooncakes.io/docs/moonbitstack/moonggml"><kbd>mooncakes.io</kbd></a>
+</p>
+
+<p align="center">
+  <sub>8 packages · 14 block formats · 70 reference cases · 4 targets</sub>
+</p>
 
 A tensor is a type, up to four dimensions, the strides that walk them, and a
 handle on where the numbers are. A graph is a list of steps that each read values
@@ -37,6 +48,7 @@ import {
 
 | Package | What it holds |
 |:--|:--|
+| `moonggml` | The facade: one import for the whole vocabulary |
 | `tensor` | Types, shapes, strides, the storage handle, half precision |
 | `quant` | The block formats: unpacking all of them, writing Q8_0 and Q4_0 |
 | `graph` | A context that builds the graph, the steps, the rotation settings |
