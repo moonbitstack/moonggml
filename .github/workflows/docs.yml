@@ -40,6 +40,7 @@ jobs:
           moon info --target all
           python3 scripts/gen_api.py
           python3 scripts/check_snippets.py
+          python3 scripts/check_site.py
           git -c core.autocrlf=false diff --exit-code
 
       - name: build browser engine
