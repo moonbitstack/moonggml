@@ -1,3 +1,6 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
 ///|
 fn hex_byte(b : Int32) -> String {
   let digits = [
@@ -22,22 +25,23 @@ fn hex_preview(img : FixedArray[Byte], limit : Int32) -> String {
 }
 
 ///|
-fn run_probe(
-  die_code : String,
-) -> (
-  String,
-  Int32,
-  Int32,
-  Int32,
-  Int32,
-  Double,
-  Double,
-  String,
-  String,
-  String,
-  String,
-) raise @tensor.Refused {
-  let dt = match die_code {
+fn list_text(values : Array[Float]) -> String {
+  let sb = StringBuilder()
+  sb.write_string("[")
+  for i in 0..<values.length() {
+    if i > 0 {
+      sb.write_string(", ")
+    }
+    let rounded = (values[i].to_double() * 100000.0).round() / 100000.0
+    sb.write_string("\{rounded}")
+  }
+  sb.write_string("]")
+  sb.to_string()
+}
+
+///|
+fn dtype_of(die_code : String) -> @tensor.Dtype {
+  match die_code {
     "F32" => @tensor.F32
     "F16" => @tensor.F16
     "BF16" => @tensor.BF16
@@ -45,18 +49,17 @@ fn run_probe(
     "Q4_K" => @tensor.Q4_K
     _ => @tensor.Q8_0
   }
-  let row_n : Int32 = 256
-  let row_b = dt.row_bytes(row_n)
-  let f32_b = @tensor.F32.row_bytes(row_n)
-  let ratio = f32_b.to_double() / row_b.to_double()
+}
 
-  let sample : Array[Float] = []
-  for i in 0..<32 {
-    let v = Float::from_double((i.to_double() - 15.5) * 0.085)
-    sample.push(v)
-  }
-
-  let (hex_str, max_err) = match dt {
+///|
+/// Packs one row of 32 values into the block layout of `dt` and measures how far
+/// a round trip moves each value. The float formats carry the values themselves,
+/// so their error is zero and the measurement is the byte layout alone.
+fn block_image(
+  dt : @tensor.Dtype,
+  sample : Array[Float],
+) -> (String, Double, String, Array[Float]) raise @tensor.Refused {
+  match dt {
     @tensor.Q8_0 | @tensor.Q4_0 => {
       let buf = FixedArray::make(dt.row_bytes(32), b'\x00')
       @quant.quantize_into(dtype=dt, values=sample[:], image=buf)
@@ -68,35 +71,39 @@ fn run_probe(
           err = d
         }
       }
-      (hex_preview(buf, 18), err)
+      (hex_preview(buf, 18), err, "roundtrip", back)
     }
     @tensor.F16 => {
       let buf = FixedArray::make(64, b'\x00')
       let mut err = 0.0
+      let back : Array[Float] = []
       for i in 0..<32 {
         let bits = @tensor.f32_to_f16_bits(sample[i])
         @tensor.write_u16_le(buf, i * 2, bits)
-        let back = @tensor.f16_to_f32(bits)
-        let d = (back - sample[i]).abs().to_double()
+        let value = @tensor.f16_to_f32(bits)
+        back.push(value)
+        let d = (value - sample[i]).abs().to_double()
         if d > err {
           err = d
         }
       }
-      (hex_preview(buf, 18), err)
+      (hex_preview(buf, 18), err, "roundtrip", back)
     }
     @tensor.BF16 => {
       let buf = FixedArray::make(64, b'\x00')
       let mut err = 0.0
+      let back : Array[Float] = []
       for i in 0..<32 {
         let bits = @tensor.f32_to_bf16_bits(sample[i])
         @tensor.write_u16_le(buf, i * 2, bits)
-        let back = @tensor.bf16_to_f32(bits)
-        let d = (back - sample[i]).abs().to_double()
+        let value = @tensor.bf16_to_f32(bits)
+        back.push(value)
+        let d = (value - sample[i]).abs().to_double()
         if d > err {
           err = d
         }
       }
-      (hex_preview(buf, 18), err)
+      (hex_preview(buf, 18), err, "roundtrip", back)
     }
     @tensor.Q4_K => {
       let buf = FixedArray::make(144, b'\x00')
@@ -116,16 +123,42 @@ fn run_probe(
           peak = av
         }
       }
-      (hex_preview(buf, 18), peak * 0.03125)
+      // A K-block carries a six-bit sub-scale that a hand-filled block cannot
+      // reproduce, so the reported figure is the largest value it unpacks to.
+      (hex_preview(buf, 18), peak * 0.03125, "peak", back[:32].to_owned())
     }
     _ => {
       let buf = FixedArray::make(128, b'\x00')
       for i in 0..<32 {
-        @tensor.write_f32_at(buf, i * 4, sample[i])
+        @tensor.write_f32_at(buf, i, sample[i])
       }
-      (hex_preview(buf, 18), 0.0)
+      (hex_preview(buf, 18), 0.0, "roundtrip", sample)
     }
   }
+}
+
+///|
+fn block_values_json(values : Array[Float]) -> Array[Json] {
+  let out : Array[Json] = []
+  for value in values {
+    out.push(Json::number((value.to_double() * 100000.0).round() / 100000.0))
+  }
+  out
+}
+
+///|
+fn probe_json(die_code : String) -> Json raise @tensor.Refused {
+  let dt = dtype_of(die_code)
+  let row_n : Int32 = 256
+  let row_b = dt.row_bytes(row_n)
+  let f32_b = @tensor.F32.row_bytes(row_n)
+  let ratio = f32_b.to_double() / row_b.to_double()
+
+  let sample : Array[Float] = []
+  for i in 0..<32 {
+    sample.push(Float::from_double((i.to_double() - 15.5) * 0.085))
+  }
+  let (hex_str, max_err, err_kind, block_values) = block_image(dt, sample)
 
   let ctx = @graph.Ctx::new()
   let w = @tensor.Tensor::from_f32(ne=[4, 3], data=[
@@ -142,76 +175,77 @@ fn run_probe(
   let backend : &@backend.Backend = @cpu.cpu
   let sched = @sched.Sched::fresh(backends=[backend])
   let plan = sched.reserve(graph=ctx.graph())
-  sched.compute(graph=ctx.graph())
-  let vals = act.to_f32()
-  let out_sb = StringBuilder()
-  out_sb.write_string("[")
-  for i in 0..<vals.length() {
-    if i > 0 {
-      out_sb.write_string(", ")
-    }
-    let rounded = (vals[i].to_double() * 10000.0).round() / 10000.0
-    out_sb.write_string("\{rounded}")
-  }
-  out_sb.write_string("]")
 
-  (
-    Show::to_string(dt),
-    dt.code(),
-    dt.block_size(),
-    dt.block_bytes(),
-    row_b,
-    ratio,
-    max_err,
-    hex_str,
-    Show::to_string(plan),
-    ctx.graph().summary(),
-    out_sb.to_string(),
-  )
+  let slots : Array[Json] = []
+  let nodes = ctx.graph().nodes()
+  let mut index = 0
+  for slot in plan.slots() {
+    let tensor = slot.tensor
+    let name = if index < nodes.length() {
+      "\{nodes[index].op().name()} · \{tensor.shape_text()}"
+    } else {
+      tensor.shape_text()
+    }
+    slots.push({
+      "name": Json::string(name),
+      "bytes": Json::number(slot.bytes.to_double()),
+      "first": Json::number(slot.first.to_double()),
+      "last": Json::number(slot.last.to_double()),
+    })
+    index = index + 1
+  }
+
+  sched.compute(graph=ctx.graph())
+  let out = act.to_f32()
+
+  // A second graph turns a pair of tokens by their position, which is the other
+  // half of what a transformer step asks the CPU backend to do.
+  let rctx = @graph.Ctx::new()
+  let rx = @tensor.Tensor::from_f32(ne=[4, 1, 2], data=[
+    1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
+  ])
+  let pos = @tensor.Tensor::from_i32(ne=[2], data=[0, 1])
+  let turned = rctx.rope(rctx.input(rx), rctx.input(pos))
+  let _ = rctx.output(turned)
+  let rsched = @sched.Sched::fresh(backends=[backend])
+  let _ = rsched.reserve(graph=rctx.graph())
+  rsched.compute(graph=rctx.graph())
+
+  {
+    "ok": Json::boolean(true),
+    "dtype": Json::string(Show::to_string(dt)),
+    "ggufCode": Json::number(dt.code().to_double()),
+    "blockSize": Json::number(dt.block_size().to_double()),
+    "blockBytes": Json::number(dt.block_bytes().to_double()),
+    "row256Bytes": Json::number(row_b.to_double()),
+    "compression": Json::number((ratio * 100.0).round() / 100.0),
+    "maxAbsErr": Json::number((max_err * 1000000.0).round() / 1000000.0),
+    "errKind": Json::string(err_kind),
+    "hexBytes": Json::string(hex_str),
+    "blockValues": Json::array(block_values_json(block_values)),
+    "plan": Json::string(Show::to_string(plan)),
+    "peakBytes": Json::number(plan.peak_bytes().to_double()),
+    "graphSummary": Json::string(ctx.graph().summary()),
+    "steps": Json::number(ctx.graph().len().to_double()),
+    "slots": Json::array(slots),
+    "siluOut": Json::string(list_text(out)),
+    "ropeSummary": Json::string(
+      "rope · \{turned.shape_text()} · \{list_text(turned.to_f32())}",
+    ),
+  }
 }
 
 ///|
 #export_name("probe_wafer_die")
 pub fn probe_wafer_die(die_code : String) -> String {
-  let res = Ok(run_probe(die_code)) catch { e => Err(e) }
-  match res {
-    Err(e) => {
-      let j : Json = {
-        "ok": Json::boolean(false),
-        "error": Json::string(Show::to_string(e)),
-      }
-      j.stringify()
-    }
-    Ok(
+  let answer = Ok(probe_json(die_code)) catch { e => Err(e) }
+  match answer {
+    Err(e) =>
       (
-        name,
-        code,
-        blk_sz,
-        blk_bytes,
-        row256,
-        ratio,
-        max_err,
-        hex_str,
-        plan_str,
-        summary_str,
-        out_str,
-      ),
-    ) => {
-      let j : Json = {
-        "ok": Json::boolean(true),
-        "dtype": Json::string(name),
-        "ggufCode": Json::number(code.to_double()),
-        "blockSize": Json::number(blk_sz.to_double()),
-        "blockBytes": Json::number(blk_bytes.to_double()),
-        "row256Bytes": Json::number(row256.to_double()),
-        "compression": Json::number((ratio * 100.0).round() / 100.0),
-        "maxAbsErr": Json::number((max_err * 1000000.0).round() / 1000000.0),
-        "hexBytes": Json::string(hex_str),
-        "plan": Json::string(plan_str),
-        "graphSummary": Json::string(summary_str),
-        "siluOut": Json::string(out_str),
-      }
-      j.stringify()
-    }
+        {
+          "ok": Json::boolean(false),
+          "error": Json::string(Show::to_string(e)),
+        } : Json).stringify()
+    Ok(body) => body.stringify()
   }
 }
