@@ -58,6 +58,17 @@ def check_css(errors):
         if re.search(r"border-(left|top)\s*:", body) and re.search(r"border-radius\s*:\s*(?!0[\s;])", body):
             errors.append(f"css: {selector} sets a single-side bar together with a radius")
 
+    for selector, body in props(css):
+        if selector == ".rail-r":
+            if "pointer-events: auto" not in body:
+                errors.append("css: the rail does not take pointer events")
+            if "touch-action: none" not in body:
+                errors.append("css: the rail leaves touch gestures to the page")
+
+    page_bar = re.search(r"html::-webkit-scrollbar\s*\{([^}]*)\}", css)
+    if not page_bar or "width: 0" not in page_bar.group(1):
+        errors.append("css: the browser scrollbar is drawn on top of the rail")
+
     if "@supports not selector(::-webkit-scrollbar)" not in css:
         errors.append("css: the standard scrollbar properties need their @supports guard")
     guarded = css.split("@supports not selector(::-webkit-scrollbar)", 1)[-1]
@@ -150,6 +161,27 @@ def check_pages(errors):
             if has_en != has_zh:
                 errors.append(f"{name}: <{tag}> has one language only ({attrs.get('data-en') or attrs.get('data-zh')})")
 
+        rail = next((a for t, a in doc.tags if a.get("id") == "rail"), None)
+        if rail is None:
+            errors.append(f"{name}: no rail to drag")
+            continue
+        if rail.get("role") != "scrollbar":
+            errors.append(f"{name}: the rail is not a scrollbar to a screen reader")
+        for attr, want in (
+            ("aria-orientation", "vertical"),
+            ("aria-valuemin", "0"),
+            ("aria-valuemax", "100"),
+        ):
+            if rail.get(attr) != want:
+                errors.append(f"{name}: the rail needs {attr}={want}")
+        if not rail.get("aria-valuenow"):
+            errors.append(f"{name}: the rail reports no position")
+        if rail.get("tabindex") != "0":
+            errors.append(f"{name}: the rail cannot be reached from the keyboard")
+        controls = rail.get("aria-controls")
+        if not controls or controls not in doc.ids:
+            errors.append(f"{name}: the rail does not name the thing it scrolls")
+
     index = docs.get("index.html")
     if index:
         dies = {a.get("data-die") for t, a in index.tags if a.get("data-die")}
@@ -198,6 +230,11 @@ def check_wiring(errors):
         errors.append("the theme and language choices live in sessionStorage, not localStorage")
     if "sessionStorage" not in site_js:
         errors.append("wafer.js: nothing remembers the substrate choice")
+    for needle in ("pointerdown", "pointermove", "setPointerCapture", "aria-valuenow"):
+        if needle not in site_js:
+            errors.append(f"wafer.js: the rail is not draggable ({needle} missing)")
+    if "prefers-reduced-motion" not in site_js:
+        errors.append("wafer.js: the rail ignores the reduced-motion choice")
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for href in (
