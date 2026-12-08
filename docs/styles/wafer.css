@@ -2131,7 +2131,7 @@ table.spec td.gold {
 }
 
 html[data-lang="zh"] .hero-title .k2 {
-  font-size: clamp(2.05rem, 4.5vw, 3.9rem);
+  font-size: clamp(1.95rem, 3.9vw, 3.35rem);
   letter-spacing: 0;
   line-height: 1.04;
 }
