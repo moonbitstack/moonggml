@@ -3,6 +3,7 @@ package "moonbitstack/moonggml/tensor"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moongguf",
 }
 
 // Values
@@ -65,10 +66,12 @@ pub(all) enum Dtype {
 pub fn Dtype::block_bytes(Self) -> Int32
 pub fn Dtype::block_size(Self) -> Int32
 pub fn Dtype::code(Self) -> Int32
+pub fn Dtype::from_gguf(@moongguf.GgmlType) -> Self?
 pub fn Dtype::is_float(Self) -> Bool
 pub fn Dtype::is_quantized(Self) -> Bool
 pub fn Dtype::of(Int32) -> Self raise Refused
 pub fn Dtype::row_bytes(Self, Int32) -> Int32 raise Refused
+pub fn Dtype::to_gguf(Self) -> @moongguf.GgmlType
 pub impl Show for Dtype
 
 pub struct HostStorage {

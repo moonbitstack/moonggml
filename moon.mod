@@ -1,6 +1,6 @@
 name = "moonbitstack/moonggml"
 
-version = "0.1.0"
+version = "0.0.1"
 
 readme = "README.md"
 
@@ -55,3 +55,8 @@ keywords = [
 description = "Tensors, computation graphs and the CPU backend that runs them, for MoonBit."
 
 source = "src"
+
+import {
+  "moonbitstack/moonnum@0.4.1",
+  "moonbitstack/moongguf@0.1.1",
+}

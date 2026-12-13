@@ -25,24 +25,52 @@ pub(all) enum Dtype {
 }
 
 ///|
+/// Map to the shared GGUF wire type descriptor in `moongguf`.
+pub fn Dtype::to_gguf(self : Dtype) -> @moongguf.GgmlType {
+  match self {
+    F32 => @moongguf.GgmlType::F32
+    F16 => @moongguf.GgmlType::F16
+    Q4_0 => @moongguf.GgmlType::Q4_0
+    Q4_1 => @moongguf.GgmlType::Q4_1
+    Q5_0 => @moongguf.GgmlType::Q5_0
+    Q5_1 => @moongguf.GgmlType::Q5_1
+    Q8_0 => @moongguf.GgmlType::Q8_0
+    Q2_K => @moongguf.GgmlType::Q2_K
+    Q3_K => @moongguf.GgmlType::Q3_K
+    Q4_K => @moongguf.GgmlType::Q4_K
+    Q5_K => @moongguf.GgmlType::Q5_K
+    Q6_K => @moongguf.GgmlType::Q6_K
+    I32 => @moongguf.GgmlType::I32
+    BF16 => @moongguf.GgmlType::BF16
+  }
+}
+
+///|
+/// Map from a `moongguf.GgmlType` descriptor when supported by `moonggml`.
+pub fn Dtype::from_gguf(kind : @moongguf.GgmlType) -> Dtype? {
+  match kind {
+    @moongguf.GgmlType::F32 => Some(F32)
+    @moongguf.GgmlType::F16 => Some(F16)
+    @moongguf.GgmlType::Q4_0 => Some(Q4_0)
+    @moongguf.GgmlType::Q4_1 => Some(Q4_1)
+    @moongguf.GgmlType::Q5_0 => Some(Q5_0)
+    @moongguf.GgmlType::Q5_1 => Some(Q5_1)
+    @moongguf.GgmlType::Q8_0 => Some(Q8_0)
+    @moongguf.GgmlType::Q2_K => Some(Q2_K)
+    @moongguf.GgmlType::Q3_K => Some(Q3_K)
+    @moongguf.GgmlType::Q4_K => Some(Q4_K)
+    @moongguf.GgmlType::Q5_K => Some(Q5_K)
+    @moongguf.GgmlType::Q6_K => Some(Q6_K)
+    @moongguf.GgmlType::I32 => Some(I32)
+    @moongguf.GgmlType::BF16 => Some(BF16)
+    _ => None
+  }
+}
+
+///|
 /// The code the format and the reference implementation use.
 pub fn Dtype::code(self : Dtype) -> Int32 {
-  match self {
-    F32 => 0
-    F16 => 1
-    Q4_0 => 2
-    Q4_1 => 3
-    Q5_0 => 6
-    Q5_1 => 7
-    Q8_0 => 8
-    Q2_K => 10
-    Q3_K => 11
-    Q4_K => 12
-    Q5_K => 13
-    Q6_K => 14
-    I32 => 26
-    BF16 => 30
-  }
+  self.to_gguf().code().reinterpret_as_int()
 }
 
 ///|
@@ -90,34 +118,15 @@ pub impl Show for Dtype with fn output(self, logger) {
 }
 
 ///|
-/// How many elements one block holds: one for the plain types, 32 for the
-/// five-bit and smaller formats, 256 for the K-quants.
+/// How many elements one block holds: delegated to `@moongguf.GgmlType::block_size`.
 pub fn Dtype::block_size(self : Dtype) -> Int32 {
-  match self {
-    F32 | F16 | BF16 | I32 => 1
-    Q4_0 | Q4_1 | Q5_0 | Q5_1 | Q8_0 => 32
-    Q2_K | Q3_K | Q4_K | Q5_K | Q6_K => 256
-  }
+  self.to_gguf().block_size()
 }
 
 ///|
-/// How many bytes one block occupies: the element size for the plain types, the
-/// size the layout pads each block to otherwise.
+/// How many bytes one block occupies: delegated to `@moongguf.GgmlType::bytes_per_block`.
 pub fn Dtype::block_bytes(self : Dtype) -> Int32 {
-  match self {
-    F32 | I32 => 4
-    F16 | BF16 => 2
-    Q4_0 => 18
-    Q4_1 => 20
-    Q5_0 => 22
-    Q5_1 => 24
-    Q8_0 => 34
-    Q2_K => 84
-    Q3_K => 110
-    Q4_K => 144
-    Q5_K => 176
-    Q6_K => 210
-  }
+  self.to_gguf().bytes_per_block()
 }
 
 ///|

@@ -3,3 +3,7 @@
 //
 // The block layouts and the type codes are the ones the GGUF format defines:
 // https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
+import {
+  "moonbitstack/moonnum/fp",
+  "moonbitstack/moongguf",
+}

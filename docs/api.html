@@ -60,9 +60,9 @@
       <h1 data-en="Every public declaration" data-zh="全部公开声明">Every public declaration</h1>
       <p data-en="One page for every public type, function, value and trait, grouped by package and generated from the interfaces the compiler writes. Nothing here is maintained by hand." data-zh="全部公开类型、函数、值与契约，按包分组，由编译器写出的接口文件生成。这一页没有手工维护的内容。">One page for every public type, function, value and trait, grouped by package and generated from the interfaces the compiler writes. Nothing here is maintained by hand.</p>
       <div class="meta">
-        <span class="plain">v0.1.0</span>
+        <span class="plain">v0.0.1</span>
         <span>8 packages</span>
-        <span>170 declarations</span>
+        <span>172 declarations</span>
         <span data-en="Generated · pkg.generated.mbti" data-zh="生成 · pkg.generated.mbti">Generated · pkg.generated.mbti</span>
       </div>
     </div>
@@ -88,7 +88,7 @@
           <label class="search">
             <input id="api-search" type="search" placeholder="Filter by name, type or operation" aria-label="Filter declarations" />
           </label>
-          <span class="api-count" id="api-count">170 declarations</span>
+          <span class="api-count" id="api-count">172 declarations</span>
         </div>
         <section class="pkg" id="pkg-backend" data-pkg="moonbitstack/moonggml/backend">
           <div class="pkg-hd">
@@ -592,7 +592,7 @@
         <section class="pkg" id="pkg-tensor" data-pkg="moonbitstack/moonggml/tensor">
           <div class="pkg-hd">
             <h2>tensor</h2>
-            <span class="n">62 declarations</span>
+            <span class="n">64 declarations</span>
           </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn bf16_to_f32(Int32) -&gt; Float</pre>
@@ -686,15 +686,19 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Dtype::block_bytes(Self) -&gt; Int32</pre>
-          <p class="decl-doc">How many bytes one block occupies: the element size for the plain types, the size the layout pads each block to otherwise.</p>
+          <p class="decl-doc">How many bytes one block occupies: delegated to `@moongguf.GgmlType::bytes_per_block`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Dtype::block_size(Self) -&gt; Int32</pre>
-          <p class="decl-doc">How many elements one block holds: one for the plain types, 32 for the five-bit and smaller formats, 256 for the K-quants.</p>
+          <p class="decl-doc">How many elements one block holds: delegated to `@moongguf.GgmlType::block_size`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Dtype::code(Self) -&gt; Int32</pre>
           <p class="decl-doc">The code the format and the reference implementation use.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dtype::from_gguf(@moongguf.GgmlType) -&gt; Self?</pre>
+          <p class="decl-doc">Map from a `moongguf.GgmlType` descriptor when supported by `moonggml`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Dtype::is_float(Self) -&gt; Bool</pre>
@@ -711,6 +715,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Dtype::row_bytes(Self, Int32) -&gt; Int32 raise Refused</pre>
           <p class="decl-doc">How many bytes a row of `n` elements takes. A quantised row has to fill whole blocks; a row of 33 Q4_0 values has no layout and is refused rather than padded, because the padding would travel with the tensor into every kernel.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dtype::to_gguf(Self) -&gt; @moongguf.GgmlType</pre>
+          <p class="decl-doc">Map to the shared GGUF wire type descriptor in `moongguf`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub impl Show for Dtype</pre>
