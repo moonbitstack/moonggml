@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/laws"
+
+// Values
+pub fn align_up_ge_and_aligned(Int32, Int32) -> Int32
+
+pub fn arena_disjoint_when_live_overlap(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn donate_alias_preserves_bytes(Int32, Int32) -> Bool
+
+pub fn shard_partition_exact(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

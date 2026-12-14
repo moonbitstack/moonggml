@@ -1,0 +1,21 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// Logical multi-dimensional device mesh, tensor sharding specifications, and
+// collective communication lowering over `@moondask/mpi`.
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moondask/mpi",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonvec",
+}
+
+#cfg(any(target = "native", target = "wasm", target = "js"))
+import {
+  "moonbitlang/async",
+} for "test"
+
+options(
+  targets: { "mesh_async_test.mbt": [ "native", "wasm", "js" ] },
+)

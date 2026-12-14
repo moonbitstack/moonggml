@@ -17,11 +17,13 @@ fn run_rope(
   let positions = src[1].image()
   let dst = node.dst()
   let d = dst.image()
-  let ne = dst.ne()
-  let n_embd = ne[0]
-  let n_head = ne[1]
-  let n_tok = ne[2]
-  let batch = ne[3]
+  let a_off = src[0].byte_offset() / 4
+  let p_off = src[1].byte_offset() / 4
+  let d_off = dst.byte_offset() / 4
+  let n_embd = dst.dim(0)
+  let n_head = dst.dim(1)
+  let n_tok = dst.dim(2)
+  let batch = dst.dim(3)
   let n_dims = cfg.n_dims
   let half = n_dims / 2
   let theta_scale = @math.powf(cfg.freq_base, -2.0F / Float::from_int(n_dims))
@@ -32,11 +34,15 @@ fn run_rope(
   }
   for i3 in 0..<batch {
     for i2 in 0..<n_tok {
-      let pos = Float::from_int(@tensor.read_i32_at(positions, i2))
+      let pos = Float::from_int(@tensor.read_i32_at(positions, p_off + i2))
       for i1 in 0..<n_head {
         let base = ((i3 * n_tok + i2) * n_head + i1) * n_embd
         for i in n_dims..<n_embd {
-          @tensor.write_f32_at(d, base + i, @tensor.read_f32_at(a, base + i))
+          @tensor.write_f32_at(
+            d,
+            d_off + base + i,
+            @tensor.read_f32_at(a, a_off + base + i),
+          )
         }
         let mut theta = pos
         for k in 0..<half {
@@ -49,10 +55,18 @@ fn run_rope(
             @graph.Norm => k * 2 + 1
             @graph.NeoX => k + half
           }
-          let x0 = @tensor.read_f32_at(a, base + x0_at)
-          let x1 = @tensor.read_f32_at(a, base + x1_at)
-          @tensor.write_f32_at(d, base + x0_at, x0 * cos_theta - x1 * sin_theta)
-          @tensor.write_f32_at(d, base + x1_at, x0 * sin_theta + x1 * cos_theta)
+          let x0 = @tensor.read_f32_at(a, a_off + base + x0_at)
+          let x1 = @tensor.read_f32_at(a, a_off + base + x1_at)
+          @tensor.write_f32_at(
+            d,
+            d_off + base + x0_at,
+            x0 * cos_theta - x1 * sin_theta,
+          )
+          @tensor.write_f32_at(
+            d,
+            d_off + base + x1_at,
+            x0 * sin_theta + x1 * cos_theta,
+          )
           theta = theta * theta_scale
         }
       }

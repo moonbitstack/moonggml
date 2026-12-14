@@ -15,15 +15,16 @@ fn run_mul_mat(node : @graph.Node, vector : Bool) -> Unit raise @tensor.Refused 
   let a = src[0]
   let b = src[1]
   let dst = node.dst()
-  let ane = a.ne()
-  let bne = b.ne()
-  let k = ane[0]
-  let m = ane[1]
-  let n = bne[1]
-  let batch = bne[2] * bne[3]
+  let k = a.dim(0)
+  let m = a.dim(1)
+  let n = b.dim(1)
+  let batch = b.n_elements() / (k * n)
   let a_image = a.image()
   let b_image = b.image()
   let d = dst.image()
+  let a_off = a.byte_offset()
+  let b_off = b.byte_offset()
+  let d_off = dst.byte_offset() / 4
   let scratch = FixedArray::make(k * 4, b'\x00')
   let row_bytes = a.dtype().row_bytes(k)
   // A weight row that is not already single precision is unpacked into the
@@ -38,24 +39,24 @@ fn run_mul_mat(node : @graph.Node, vector : Bool) -> Unit raise @tensor.Refused 
         @quant.dequantize_into_image(
           dtype=a.dtype(),
           image=a_image,
-          offset=i0 * row_bytes,
+          offset=a_off + i0 * row_bytes,
           dst=scratch,
           n=k,
         )
         (scratch, 0)
       } else {
-        (a_image, i0 * k * 4)
+        (a_image, a_off + i0 * k * 4)
       }
       for i1 in 0..<n {
         let sum = dot_f32(
           row,
           a_at,
           b_image,
-          b_base * 4 + i1 * k * 4,
+          b_off + b_base * 4 + i1 * k * 4,
           k,
           vector,
         )
-        @tensor.write_f32_at(d, d_base + i1 * m + i0, sum)
+        @tensor.write_f32_at(d, d_off + d_base + i1 * m + i0, sum)
       }
     }
   }

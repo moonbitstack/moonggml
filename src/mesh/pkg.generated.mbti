@@ -1,0 +1,65 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/mesh"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondask/mpi",
+  "moonbitstack/moonggml/tensor",
+}
+
+// Values
+pub async fn execute_collective(@mpi.Comm, @tensor.Tensor, CollectiveStep) -> @tensor.Tensor
+
+pub fn local_shape(mesh~ : DeviceMesh, global_ne~ : Array[Int32], sharding~ : Sharding) -> Array[Int32] raise @tensor.Refused
+
+pub fn plan_reshard(mesh~ : DeviceMesh, src~ : Sharding, dst~ : Sharding, rank? : Int32) -> Array[CollectiveStep] raise @tensor.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CollectiveKind {
+  AllReduce(@mpi.ReduceOp)
+  AllGather(Int32)
+  ReduceScatter(@mpi.ReduceOp, Int32)
+  Broadcast(Int32)
+  NoOp
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CollectiveStep {
+  kind : CollectiveKind
+  mesh_axis : Int32
+  group_ranks : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct DeviceMesh {
+  axes : Array[String]
+  shape : Array[Int32]
+  devices : Array[Int32]
+}
+pub fn DeviceMesh::axes(Self) -> Array[String]
+pub fn DeviceMesh::axis_group(Self, Int32, Int32) -> Array[Int32] raise @tensor.Refused
+pub fn DeviceMesh::axis_index(Self, String) -> Int32 raise @tensor.Refused
+pub fn DeviceMesh::axis_size(Self, Int32) -> Int32 raise @tensor.Refused
+pub fn DeviceMesh::coords_of(Self, Int32) -> Array[Int32] raise @tensor.Refused
+pub fn DeviceMesh::devices(Self) -> Array[Int32]
+pub fn DeviceMesh::ndim(Self) -> Int32
+pub fn DeviceMesh::new(axes~ : Array[String], shape~ : Array[Int32], devices? : Array[Int32]) -> Self raise @tensor.Refused
+pub fn DeviceMesh::rank_of(Self, Array[Int32]) -> Int32 raise @tensor.Refused
+pub fn DeviceMesh::shape(Self) -> Array[Int32]
+pub fn DeviceMesh::world_size(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Sharding {
+  Replicated
+  Shard(axis~ : Int32, mesh_axis~ : Int32)
+  Partial(op~ : @mpi.ReduceOp, mesh_axis~ : Int32)
+  Spec(dims~ : Array[Int32?])
+}
+pub impl Show for Sharding
+
+// Type aliases
+
+// Traits

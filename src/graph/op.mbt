@@ -66,15 +66,23 @@ pub let rope : Rope = {
 /// The write side is a fresh tensor, which is what makes the graph a single
 /// assignment form: a value is written once, where it is created, and every
 /// reader names it.
-#derive(Debug)
 pub(all) enum Op {
   GetRows
   MulMat
   Add
+  Sub
   Mul
+  Div
   ///
   /// Multiplies by a constant.
   Scale(Float)
+  Relu
+  Exp
+  Log
+  Tanh
+  Neg
+  Sqrt
+  Sum(Int32)
   RmsNorm(Float)
   Norm(Float)
   Rope(Rope)
@@ -89,8 +97,7 @@ pub(all) enum Op {
   /// Copies a value into a new one of the same shape.
   Cpy
   ///
-  /// Makes a value contiguous. Every value this library produces already is, so
-  /// the copy is the whole of it.
+  /// Makes a value contiguous.
   Cont
   ///
   /// Reorders the dimensions: result dimension `i` comes from source dimension
@@ -105,6 +112,8 @@ pub(all) enum Op {
   /// of rank rather than a view.
   Reshape(Array[Int32])
   ArgMax
+  FusedTile(@kernel.KernelSpec)
+  AllReduce(@mpi.ReduceOp)
 }
 
 ///|
@@ -114,8 +123,17 @@ pub fn Op::name(self : Op) -> String {
     GetRows => "get_rows"
     MulMat => "mul_mat"
     Add => "add"
+    Sub => "sub"
     Mul => "mul"
+    Div => "div"
     Scale(_) => "scale"
+    Relu => "relu"
+    Exp => "exp"
+    Log => "log"
+    Tanh => "tanh"
+    Neg => "neg"
+    Sqrt => "sqrt"
+    Sum(_) => "sum"
     RmsNorm(_) => "rms_norm"
     Norm(_) => "norm"
     Rope(_) => "rope"
@@ -130,7 +148,14 @@ pub fn Op::name(self : Op) -> String {
     View(_) => "view"
     Reshape(_) => "reshape"
     ArgMax => "argmax"
+    FusedTile(spec) => "fused_tile(\{spec.name})"
+    AllReduce(_) => "all_reduce"
   }
+}
+
+///|
+pub impl Show for Op with fn output(self, logger) {
+  logger.write_string(self.name())
 }
 
 ///|
@@ -138,9 +163,10 @@ pub fn Op::name(self : Op) -> String {
 pub fn Op::out_dtype(self : Op, src : Array[@tensor.Dtype]) -> @tensor.Dtype {
   match self {
     ArgMax => @tensor.I32
-    // The shape operations carry their input's type through; everything else is
-    // computed in single precision.
-    Cpy | Cont | Permute(_) | Transpose | View(_) | Reshape(_) => src[0]
+    // The shape & collective operations carry their input's type through;
+    // everything else is computed in single precision.
+    Cpy | Cont | Permute(_) | Transpose | View(_) | Reshape(_) | AllReduce(_) =>
+      src[0]
     _ => @tensor.F32
   }
 }

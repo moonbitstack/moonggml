@@ -40,7 +40,7 @@ let backend : &@backend.Backend = @cpu.cpu
 let sched = @sched.Sched::fresh(backends = [backend])
 sched.compute(graph = ctx.graph())
 
-assert_eq(activated.ne(), [8, 3, 1, 1])
+assert_eq(activated.ne(), [8, 3])
 ```
 
 `Sched::compute` reserves memory from the plan and then runs the graph, so an
@@ -73,7 +73,7 @@ let turned = ctx3.rope(ctx3.input(q), ctx3.input(pos))
 // Every head against every head, then a soft maximum over the heads.
 let scores = ctx3.mul_mat(turned, turned)
 let attended = ctx3.soft_max(scores, scale = 0.35355338)
-assert_eq(attended.ne(), [2, 2, 3, 1])
+assert_eq(attended.ne(), [2, 2, 3])
 ```
 
 ## Things that catch people
@@ -87,7 +87,12 @@ assert_eq(attended.ne(), [2, 2, 3, 1])
   padding.
 - `argmax` answers I32, one number per row of a matrix, and picks the last of
   several equal maxima.
-- `view`, `reshape`, `permute` and `transpose` produce a contiguous tensor whose
-  elements are in the new order; they do not alias the source.
+- `view`, `reshape`, `permute` and `transpose` graph ops produce a contiguous
+  tensor whose elements are in the new order; for zero-copy strided views
+  without copying bytes, use `Tensor::slice_view`, `transpose_view`,
+  `permute_view`, `reshape_view`, and `broadcast_view`.
+- Use `@plan.RewritePass` (backed by `moonstl/egraph` + `moonsmt`) and
+  `@plan.FusePass` (lowering to `moontile`) with `@sched.Sched::arena` for
+  static lifetime buffer reuse and `Donate` in-place aliasing.
 - A value that is not in `ctx.input` has no numbers until the graph runs;
   reading it before that is refused.

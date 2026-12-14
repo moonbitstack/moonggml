@@ -10,15 +10,19 @@ fn run_get_rows(node : @graph.Node) -> Unit raise @tensor.Refused {
   let table = src[0]
   let ids = src[1]
   let dst = node.dst()
-  let row = table.ne()[0]
-  let rows = table.ne()[1]
+  let row = table.dim(0)
+  let rows = table.dim(1)
   let table_image = table.image()
   let id_image = ids.image()
   let d = dst.image()
+  let t_off = table.byte_offset()
+  let t_elem_off = t_off / 4
+  let id_off = ids.byte_offset() / 4
+  let d_off = dst.byte_offset() / 4
   let row_bytes = table.dtype().row_bytes(row)
   let count = ids.n_elements()
   for k in 0..<count {
-    let id = @tensor.read_i32_at(id_image, k)
+    let id = @tensor.read_i32_at(id_image, id_off + k)
     if id < 0 || id >= rows {
       raise @tensor.Refused("row \{id} of a table with \{rows} rows is not one")
     }
@@ -26,17 +30,17 @@ fn run_get_rows(node : @graph.Node) -> Unit raise @tensor.Refused {
       @quant.dequantize_into_image(
         dtype=table.dtype(),
         image=table_image,
-        offset=id * row_bytes,
+        offset=t_off + id * row_bytes,
         dst=d,
-        dst_index=k * row,
+        dst_index=d_off + k * row,
         n=row,
       )
     } else {
       for i in 0..<row {
         @tensor.write_f32_at(
           d,
-          k * row + i,
-          @tensor.read_f32_at(table_image, id * row + i),
+          d_off + k * row + i,
+          @tensor.read_f32_at(table_image, t_elem_off + id * row + i),
         )
       }
     }

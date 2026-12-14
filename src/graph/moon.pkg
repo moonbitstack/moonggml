@@ -6,4 +6,6 @@
 // names its inputs for as long as the graph exists.
 import {
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moondask/mpi",
 }

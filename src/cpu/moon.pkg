@@ -16,6 +16,8 @@ import {
   "moonbitstack/moonggml/graph",
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/quant",
+  "moonbitstack/moontile/cpu" @tile_cpu,
+  "moonbitstack/moontile/kernel",
   "moonbitlang/core/simd",
   "moonbitlang/core/math",
 }

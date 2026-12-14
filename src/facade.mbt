@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The vocabulary: a tensor, its type, the error everything raises, and the
-/// storage a value names.
+/// The vocabulary: N-D tensors, shapes, device domain, errors, and storage.
 pub using @tensor {
+  type Dims,
   type Dtype,
   type Tensor,
+  type DeviceKind,
   trait Storage,
   type HostStorage,
   type Refused,
+  type Exceeded,
+  type Broken,
 }
 
 ///|
@@ -25,15 +28,27 @@ pub using @graph {
 }
 
 ///|
-/// The plan and the two seams around it: a pass rewrites a graph, a planner
-/// decides where each value lives.
+/// The plan and passes: `Arena` static reuse, `RewritePass` e-graph
+/// simplification, `FusePass` tiled kernel fusion, and `Planner`/`Pass` seams.
 pub using @plan {
   type Plan,
   type Slot,
   trait Planner,
   type Fresh,
+  type Arena,
   trait Pass,
   type Passes,
+  type RewritePass,
+  type FusePass,
+}
+
+///|
+/// Multi-device logical mesh, sharding specs, and collective lowering.
+pub using @mesh {
+  type DeviceMesh,
+  type Sharding,
+  type CollectiveKind,
+  type CollectiveStep,
 }
 
 ///|
@@ -45,5 +60,8 @@ pub using @backend {trait Backend, type Slice}
 pub using @sched {type Sched}
 
 ///|
-/// The backend that needs nothing.
+/// Built-in CPU and WebGPU/Vulkan backends.
 pub using @cpu {type Cpu}
+
+///|
+pub using @wgpu {type Wgpu, type WgpuStorage}

@@ -51,6 +51,16 @@ pub fn Graph::new() -> Graph {
 }
 
 ///|
+/// Reconstructs a `Graph` from rewritten nodes, inputs and outputs.
+pub fn Graph::with_nodes(
+  nodes~ : Array[Node],
+  inputs~ : Array[@tensor.Tensor],
+  outputs~ : Array[@tensor.Tensor],
+) -> Graph {
+  { nodes, inputs, outputs, }
+}
+
+///|
 /// How many steps the graph has.
 pub fn Graph::len(self : Graph) -> Int32 {
   self.nodes.length()

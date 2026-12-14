@@ -7,17 +7,42 @@ import {
 }
 
 // Values
+pub let arena : Arena
+
 pub let fresh : Fresh
+
+pub let fuse : FusePass
+
+pub let rewrite : RewritePass
+
+pub fn verify_rewrite_rules() -> Array[(String, Bool)] raise @tensor.Broken
 
 // Errors
 
 // Types and methods
+pub struct Arena {
+  align : Int32
+  max_bytes : Int32?
+}
+pub fn Arena::new(align? : Int32, max_bytes? : Int32) -> Self raise @tensor.Refused
+pub fn Arena::plan(Self, graph~ : @graph.Graph) -> Plan
+pub fn Arena::plan_checked(Self, graph~ : @graph.Graph) -> Plan raise @tensor.Exceeded
+pub impl Planner for Arena
+
 pub struct Fresh {
   align : Int32
 }
 pub fn Fresh::new(align? : Int32) -> Self raise @tensor.Refused
 pub fn Fresh::plan(Self, graph~ : @graph.Graph) -> Plan
 pub impl Planner for Fresh
+
+pub struct FusePass {
+  tile_block : Int32
+  staged : Bool
+  lower_elementwise : Bool
+}
+pub fn FusePass::new(tile_block? : Int32, staged? : Bool, lower_elementwise? : Bool) -> Self
+pub impl Pass for FusePass
 
 pub struct Passes {
   list : Array[&Pass]
@@ -30,18 +55,35 @@ pub fn Passes::run(Self, graph~ : @graph.Graph) -> @graph.Graph
 pub struct Plan {
   slots : Array[Slot]
   peak_bytes : Int32
+  arena_bytes : Int32
+  uses_arena : Bool
 }
+pub fn Plan::arena_bytes(Self) -> Int32
+pub fn Plan::has_arena(Self) -> Bool
 pub fn Plan::new(slots~ : Array[Slot]) -> Self
 pub fn Plan::peak_bytes(Self) -> Int32
 pub fn Plan::slots(Self) -> Array[Slot]
+pub fn Plan::total_slot_bytes(Self) -> Int32
+pub fn Plan::verify_non_overlap(Self) -> Bool
+pub fn Plan::with_arena(slots~ : Array[Slot], arena_bytes~ : Int32) -> Self
 pub impl Show for Plan
+
+pub struct RewritePass {
+  iter_limit : Int32
+  node_limit : Int32
+}
+pub fn RewritePass::new(iter_limit? : Int32, node_limit? : Int32) -> Self
+pub impl Pass for RewritePass
 
 pub(all) struct Slot {
   tensor : @tensor.Tensor
   bytes : Int32
   first : Int32
   last : Int32
+  offset : Int32
+  aliased_from : @tensor.Tensor?
 }
+pub fn Slot::new(tensor~ : @tensor.Tensor, bytes~ : Int32, first~ : Int32, last~ : Int32, offset? : Int32, aliased_from? : @tensor.Tensor) -> Self
 
 // Type aliases
 

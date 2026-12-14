@@ -20,6 +20,9 @@ pub(all) enum Dtype {
   Q4_K = 12
   Q5_K = 13
   Q6_K = 14
+  Q8_K = 15
+  IQ4_NL = 20
+  IQ4_XS = 23
   I32 = 26
   BF16 = 30
 }
@@ -40,6 +43,9 @@ pub fn Dtype::to_gguf(self : Dtype) -> @moongguf.GgmlType {
     Q4_K => @moongguf.GgmlType::Q4_K
     Q5_K => @moongguf.GgmlType::Q5_K
     Q6_K => @moongguf.GgmlType::Q6_K
+    Q8_K => @moongguf.GgmlType::Q8_K
+    IQ4_NL => @moongguf.GgmlType::IQ4_NL
+    IQ4_XS => @moongguf.GgmlType::IQ4_XS
     I32 => @moongguf.GgmlType::I32
     BF16 => @moongguf.GgmlType::BF16
   }
@@ -61,6 +67,9 @@ pub fn Dtype::from_gguf(kind : @moongguf.GgmlType) -> Dtype? {
     @moongguf.GgmlType::Q4_K => Some(Q4_K)
     @moongguf.GgmlType::Q5_K => Some(Q5_K)
     @moongguf.GgmlType::Q6_K => Some(Q6_K)
+    @moongguf.GgmlType::Q8_K => Some(Q8_K)
+    @moongguf.GgmlType::IQ4_NL => Some(IQ4_NL)
+    @moongguf.GgmlType::IQ4_XS => Some(IQ4_XS)
     @moongguf.GgmlType::I32 => Some(I32)
     @moongguf.GgmlType::BF16 => Some(BF16)
     _ => None
@@ -89,6 +98,9 @@ pub fn Dtype::of(code : Int32) -> Dtype raise Refused {
     12 => Q4_K
     13 => Q5_K
     14 => Q6_K
+    15 => Q8_K
+    20 => IQ4_NL
+    23 => IQ4_XS
     26 => I32
     30 => BF16
     _ => raise Refused("no tensor type has code \{code}")
@@ -112,6 +124,9 @@ pub impl Show for Dtype with fn output(self, logger) {
     Q4_K => logger.write_string("Q4_K")
     Q5_K => logger.write_string("Q5_K")
     Q6_K => logger.write_string("Q6_K")
+    Q8_K => logger.write_string("Q8_K")
+    IQ4_NL => logger.write_string("IQ4_NL")
+    IQ4_XS => logger.write_string("IQ4_XS")
     I32 => logger.write_string("I32")
     BF16 => logger.write_string("BF16")
   }

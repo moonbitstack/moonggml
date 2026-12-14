@@ -47,6 +47,9 @@ pub fn dequantize_into(
     @tensor.Q4_K => dequantize_q4_k(image, offset, dst, dst_index, n)
     @tensor.Q5_K => dequantize_q5_k(image, offset, dst, dst_index, n)
     @tensor.Q6_K => dequantize_q6_k(image, offset, dst, dst_index, n)
+    @tensor.Q8_K => dequantize_q8_k(image, offset, dst, dst_index, n)
+    @tensor.IQ4_NL => dequantize_iq4_nl(image, offset, dst, dst_index, n)
+    @tensor.IQ4_XS => dequantize_iq4_xs(image, offset, dst, dst_index, n)
     @tensor.I32 => raise @tensor.Refused("I32 holds whole numbers, not floats")
   }
 }
@@ -86,6 +89,7 @@ pub fn quantize_into(
   match dtype {
     @tensor.Q8_0 => quantize_q8_0(values, image, offset, n)
     @tensor.Q4_0 => quantize_q4_0(values, image, offset, n)
+    @tensor.Q8_K => quantize_q8_k(values, image, offset, n)
     @tensor.F32 =>
       for i in 0..<n {
         @tensor.write_f32_at(image, offset / 4 + i, values[i])

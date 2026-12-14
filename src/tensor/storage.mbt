@@ -3,9 +3,18 @@
 
 // Where the numbers live. A tensor names its storage instead of owning an
 // array, so the same tensor description works for a host buffer and for a
-// device buffer that never enters host memory. The byte accessors below are the
-// only place that assumes an order: little endian, the order every file format
-// in this family writes and every target this library builds for uses.
+// device buffer that never enters host memory. Fixed-width little-endian
+// encoding/decoding is delegated to `@moonvar/fixed` and `@moonvar/slice`.
+
+///|
+/// Which memory domain a `Storage` resides in.
+#derive(Eq, @debug.Debug)
+pub(all) enum DeviceKind {
+  Host
+  Wgpu
+  Wnpu
+  Custom(String)
+}
 
 ///|
 /// A place a tensor's bytes can live.
@@ -19,6 +28,15 @@ pub(open) trait Storage {
   /// The bytes as the host sees them, or `None` when the payload stays on a
   /// device.
   fn host_image(Self) -> FixedArray[Byte]?
+
+  ///|
+  /// Which device domain owns this storage.
+  fn device_kind(Self) -> DeviceKind = _
+}
+
+///|
+impl Storage with fn device_kind(_self) {
+  Host
 }
 
 ///|
@@ -71,33 +89,33 @@ pub impl Storage for HostStorage with fn host_image(self) {
 ///|
 /// One byte, as a number from 0 to 255.
 pub fn read_u8(image : FixedArray[Byte], at : Int32) -> Int32 {
-  image[at].to_int()
+  @slice.MutByteSlice::of(image).get_u8(at) catch {
+    _ => 0
+  }
 }
 
 ///|
 /// One byte, as a number from -128 to 127.
 pub fn read_i8(image : FixedArray[Byte], at : Int32) -> Int32 {
-  let v = image[at].to_int()
-  if v >= 128 {
-    v - 256
-  } else {
-    v
+  @slice.MutByteSlice::of(image).get_i8(at) catch {
+    _ => 0
   }
 }
 
 ///|
 /// Two bytes, little endian.
 pub fn read_u16_le(image : FixedArray[Byte], at : Int32) -> Int32 {
-  image[at].to_int() | (image[at + 1].to_int() << 8)
+  @slice.MutByteSlice::of(image).get_u16(at, order=@fixed.Little) catch {
+    _ => 0
+  }
 }
 
 ///|
 /// Four bytes, little endian.
 pub fn read_u32_le(image : FixedArray[Byte], at : Int32) -> UInt32 {
-  image[at].to_uint() |
-  (image[at + 1].to_uint() << 8) |
-  (image[at + 2].to_uint() << 16) |
-  (image[at + 3].to_uint() << 24)
+  @slice.MutByteSlice::of(image).get_u32(at, order=@fixed.Little) catch {
+    _ => 0U
+  }
 }
 
 ///|
@@ -109,21 +127,25 @@ pub fn read_f16(image : FixedArray[Byte], at : Int32) -> Float {
 ///|
 /// The float at element `index`.
 pub fn read_f32_at(image : FixedArray[Byte], index : Int32) -> Float {
-  Float::reinterpret_from_int(
-    read_u32_le(image, index * 4).reinterpret_as_int(),
-  )
+  @slice.MutByteSlice::of(image).get_f32(index * 4, order=@fixed.Little) catch {
+    _ => 0.0F
+  }
 }
 
 ///|
 /// The 32-bit integer at element `index`.
 pub fn read_i32_at(image : FixedArray[Byte], index : Int32) -> Int32 {
-  read_u32_le(image, index * 4).reinterpret_as_int()
+  @slice.MutByteSlice::of(image).get_i32(index * 4, order=@fixed.Little) catch {
+    _ => 0
+  }
 }
 
 ///|
 /// Writes one byte.
 pub fn write_u8(image : FixedArray[Byte], at : Int32, value : Int32) -> Unit {
-  image[at] = (value & 0xFF).to_byte()
+  @slice.MutByteSlice::of(image).put_u8(at, value & 0xFF) catch {
+    _ => ()
+  }
 }
 
 ///|
@@ -133,8 +155,13 @@ pub fn write_u16_le(
   at : Int32,
   value : Int32,
 ) -> Unit {
-  image[at] = (value & 0xFF).to_byte()
-  image[at + 1] = ((value >> 8) & 0xFF).to_byte()
+  @slice.MutByteSlice::of(image).put_u16(
+    at,
+    value & 0xFFFF,
+    order=@fixed.Little,
+  ) catch {
+    _ => ()
+  }
 }
 
 ///|
@@ -144,10 +171,9 @@ pub fn write_u32_le(
   at : Int32,
   value : UInt32,
 ) -> Unit {
-  image[at] = (value & 0xFFU).reinterpret_as_int().to_byte()
-  image[at + 1] = ((value >> 8) & 0xFFU).reinterpret_as_int().to_byte()
-  image[at + 2] = ((value >> 16) & 0xFFU).reinterpret_as_int().to_byte()
-  image[at + 3] = ((value >> 24) & 0xFFU).reinterpret_as_int().to_byte()
+  @slice.MutByteSlice::of(image).put_u32(at, value, order=@fixed.Little) catch {
+    _ => ()
+  }
 }
 
 ///|
@@ -157,11 +183,9 @@ pub fn write_f32_at(
   index : Int32,
   value : Float,
 ) -> Unit {
-  write_u32_le(
-    image,
-    index * 4,
-    value.reinterpret_as_int().reinterpret_as_uint(),
-  )
+  @slice.MutByteSlice::of(image).put_f32(index * 4, value, order=@fixed.Little) catch {
+    _ => ()
+  }
 }
 
 ///|
@@ -171,5 +195,7 @@ pub fn write_i32_at(
   index : Int32,
   value : Int32,
 ) -> Unit {
-  write_u32_le(image, index * 4, value.reinterpret_as_uint())
+  @slice.MutByteSlice::of(image).put_i32(index * 4, value, order=@fixed.Little) catch {
+    _ => ()
+  }
 }

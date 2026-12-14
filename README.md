@@ -16,17 +16,17 @@
 </p>
 
 <p align="center">
-  <sub>8 packages · 14 block formats · 70 reference cases · 4 targets</sub>
+  <sub>11 packages · 17 block formats · 70 reference cases · 4 targets</sub>
 </p>
 
-A tensor is a type, up to four dimensions, the strides that walk them, and a
-handle on where the numbers are. A graph is a list of steps that each read values
-and write a new one, so a value is written once, where it is created. A schedule
-decides where each value lives and which backend runs which step. The backend in
-this package needs nothing but the language, and computes every operation a
-transformer needs: matrix products over weights in blocks, gathers,
-normalisation, rotation, attention, gated feed-forward, and the shape changes in
-between.
+A tensor is a type, an arbitrary-rank N-dimensional shape, byte strides (for
+zero-copy slice, transpose, permute, reshape and broadcast views), and a handle
+on where the numbers live. A graph is a list of SSA steps that can be
+algebraically rewritten (`RewritePass`, verified via `moonsmt`), fused into
+`moontile` tiled kernels (`FusePass`), and planned into a single reusable
+`Arena` slab with `Donate` in-place buffer aliasing. A schedule splits the
+graph across CPU (`@cpu.cpu`), WebGPU/Vulkan (`@wgpu.Wgpu`), or custom backends,
+and `DeviceMesh` lowers sharding transitions into `@moondask/mpi` collectives.
 
 ## Install
 
@@ -49,13 +49,16 @@ import {
 | Package | What it holds |
 |:--|:--|
 | `moonggml` | The facade: one import for the whole vocabulary |
-| `tensor` | Types, shapes, strides, the storage handle, half precision |
-| `quant` | The block formats: unpacking all of them, writing Q8_0 and Q4_0 |
-| `graph` | A context that builds the graph, the steps, the rotation settings |
-| `plan` | Where each intermediate lives and for how long; the `Planner` seam |
+| `tensor` | N-D shapes (`Dims`), views, `Donate` aliasing, storage & `moonvec` bridge |
+| `quant` | 17 block formats (`Q8_K`, `IQ4_NL`, `IQ4_XS` + K-quants & legacy) |
+| `graph` | SSA graph builder, ops, `FusedTile`, `AllReduce`, `donate` |
+| `plan` | `Fresh` & `Arena` planners, `RewritePass` (`egraph`/`moonsmt`), `FusePass` (`moontile`) |
+| `mesh` | `DeviceMesh`, `Sharding`, and `@moondask/mpi` collective lowering |
 | `backend` | The `Backend` contract, and the range of steps one backend is handed |
-| `cpu` | The backend that needs nothing: every kernel, twice |
-| `sched` | The schedule: reserving memory, splitting the graph, running it |
+| `cpu` | Host CPU backend (128-bit SIMD + scalar + `moontile/cpu` dispatch) |
+| `wgpu` | WebGPU / Vulkan compute backend (`moonwgpu` + `moontile/wgpu`) |
+| `sched` | Heterogeneous slice splitting, cross-device bridging, `Arena` slabs |
+| `laws` | Formally verified `moon prove` invariants (`proof_enabled: true`) |
 
 ## A first graph
 
@@ -133,6 +136,9 @@ no translation.
 | `Q4_K` | 12 | 256 | 144 |
 | `Q5_K` | 13 | 256 | 176 |
 | `Q6_K` | 14 | 256 | 210 |
+| `Q8_K` | 15 | 256 | 292 |
+| `IQ4_NL` | 20 | 32 | 18 |
+| `IQ4_XS` | 23 | 256 | 136 |
 | `I32` | 26 | 1 | 4 |
 | `BF16` | 30 | 1 | 2 |
 
@@ -179,7 +185,7 @@ let ctx2 = @graph.Ctx::new()
 let x2 = @tensor.Tensor::from_f32(ne = [4, 1, 2], data = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
 let pos = @tensor.Tensor::from_i32(ne = [2], data = [0, 1])
 let turned = ctx2.rope(ctx2.input(x2), ctx2.input(pos))
-assert_eq(turned.ne(), [4, 1, 2, 1])
+assert_eq(turned.ne(), [4, 1, 2])
 ```
 
 `Rope` carries the frequencies: `freq_base`, `freq_scale`, and the extrapolation

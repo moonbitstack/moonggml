@@ -95,3 +95,39 @@ test "a backend the schedule does not know is refused" {
   }
   assert_eq(said, "backend cpu is not one this schedule knows")
 }
+
+///|
+test "Sched::arena matches Sched::fresh output with single-slab reuse and Donate aliasing" {
+  let build = fn(
+    donate : Bool,
+  ) -> (@graph.Graph, @tensor.Tensor) raise @tensor.Refused {
+    let ctx = @graph.Ctx::new()
+    let raw = @tensor.Tensor::from_f32(ne=[8], data=Array::make(8, 1.0F))
+    let x = if donate { ctx.donate(raw) } else { ctx.input(raw) }
+    let h1 = ctx.silu(x)
+    let h2 = ctx.gelu(h1)
+    let h3 = ctx.relu(h2)
+    let out = ctx.output(ctx.scale(h3, scale=2.0F))
+    (ctx.graph(), out)
+  }
+
+  let (g_fresh, out_fresh) = build(false)
+  let s_fresh = @sched.Sched::fresh(backends=[backend_of(true)])
+  s_fresh.compute(graph=g_fresh)
+
+  let (g_arena, out_arena) = build(true)
+  let s_arena = @sched.Sched::arena(backends=[backend_of(true)])
+  let rewritten = s_arena.run_with_passes(
+    graph=g_arena,
+    passes=@plan.Passes::of(list=[@plan.rewrite]),
+  )
+  assert_eq(rewritten.len(), 4)
+  assert_eq(s_arena.plan().unwrap().has_arena(), true)
+  assert_eq(s_arena.plan().unwrap().verify_non_overlap(), true)
+
+  let want = out_fresh.to_f32()
+  let got = out_arena.to_f32()
+  for i in 0..<want.length() {
+    assert_true((got[i] - want[i]).abs() < 1.0e-5F)
+  }
+}

@@ -3,7 +3,9 @@ package "moonbitstack/moonggml/graph"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moondask/mpi",
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moontile/kernel",
 }
 
 // Values
@@ -16,26 +18,38 @@ pub struct Ctx {
   graph : Graph
 }
 pub fn Ctx::add(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::all_reduce(Self, @tensor.Tensor, op? : @mpi.ReduceOp) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::argmax(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::cont(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::cpy(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::div(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::donate(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::exp(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::fused_tile(Self, spec~ : @kernel.KernelSpec, src~ : Array[@tensor.Tensor], ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::gelu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::get_rows(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::graph(Self) -> Graph
 pub fn Ctx::input(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::log(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::neg(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::new() -> Self
 pub fn Ctx::norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::output(Self, @tensor.Tensor) -> @tensor.Tensor
 pub fn Ctx::permute(Self, @tensor.Tensor, axes~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::relu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::reshape(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::rms_norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::rope(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::scale(Self, @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::silu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::soft_max(Self, @tensor.Tensor, mask? : @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::sqrt(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::sub(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::sum(Self, @tensor.Tensor, axis? : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::swiglu(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::tanh(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::transpose(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::view(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::zeros(Self, dtype~ : @tensor.Dtype, ne~ : Array[Int32], name? : String) -> @tensor.Tensor raise @tensor.Refused
@@ -52,6 +66,7 @@ pub fn Graph::node(Self, Int32) -> Node raise @tensor.Refused
 pub fn Graph::nodes(Self) -> Array[Node]
 pub fn Graph::outputs(Self) -> Array[@tensor.Tensor]
 pub fn Graph::summary(Self) -> String
+pub fn Graph::with_nodes(nodes~ : Array[Node], inputs~ : Array[@tensor.Tensor], outputs~ : Array[@tensor.Tensor]) -> Self
 
 pub struct Node {
   op : Op
@@ -63,13 +78,21 @@ pub fn Node::new(op~ : Op, src~ : Array[@tensor.Tensor], dst~ : @tensor.Tensor) 
 pub fn Node::op(Self) -> Op
 pub fn Node::src(Self) -> Array[@tensor.Tensor]
 
-#derive(@debug.Debug)
 pub(all) enum Op {
   GetRows
   MulMat
   Add
+  Sub
   Mul
+  Div
   Scale(Float)
+  Relu
+  Exp
+  Log
+  Tanh
+  Neg
+  Sqrt
+  Sum(Int32)
   RmsNorm(Float)
   Norm(Float)
   Rope(Rope)
@@ -84,9 +107,12 @@ pub(all) enum Op {
   View(Array[Int32])
   Reshape(Array[Int32])
   ArgMax
+  FusedTile(@kernel.KernelSpec)
+  AllReduce(@mpi.ReduceOp)
 }
 pub fn Op::name(Self) -> String
 pub fn Op::out_dtype(Self, Array[@tensor.Dtype]) -> @tensor.Dtype
+pub impl Show for Op
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Rope {

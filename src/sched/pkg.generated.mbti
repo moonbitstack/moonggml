@@ -20,13 +20,17 @@ pub struct Sched {
   planner : &@plan.Planner
   mut plan : @plan.Plan?
   placements : Array[Placement]
+  owners : Array[Placement]
 }
+pub fn Sched::arena(backends~ : Array[&@backend.Backend]) -> Self raise @tensor.Refused
 pub fn Sched::backends(Self) -> Array[&@backend.Backend]
 pub fn Sched::compute(Self, graph~ : @graph.Graph) -> Unit raise @tensor.Refused
 pub fn Sched::fresh(backends~ : Array[&@backend.Backend]) -> Self raise @tensor.Refused
 pub fn Sched::new(backends~ : Array[&@backend.Backend], planner~ : &@plan.Planner) -> Self raise @tensor.Refused
 pub fn Sched::plan(Self) -> @plan.Plan?
+pub fn Sched::read_back(Self, @tensor.Tensor) -> Bytes raise @tensor.Refused
 pub fn Sched::reserve(Self, graph~ : @graph.Graph) -> @plan.Plan raise @tensor.Refused
+pub fn Sched::run_with_passes(Self, graph~ : @graph.Graph, passes~ : @plan.Passes) -> @graph.Graph raise @tensor.Refused
 pub fn Sched::set_tensor_backend(Self, tensor~ : @tensor.Tensor, backend~ : &@backend.Backend) -> Unit raise @tensor.Refused
 pub fn Sched::split(Self, graph~ : @graph.Graph) -> Array[@backend.Slice] raise @tensor.Refused
 

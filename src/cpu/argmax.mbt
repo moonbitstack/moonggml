@@ -11,14 +11,15 @@ fn run_argmax(node : @graph.Node) -> Unit raise @tensor.Refused {
   let a = src[0].image()
   let dst = node.dst()
   let d = dst.image()
-  let ne = src[0].ne()
-  let n = ne[0]
-  let rows = ne[1]
+  let a_off = src[0].byte_offset() / 4
+  let d_off = dst.byte_offset() / 4
+  let n = src[0].dim(0)
+  let rows = src[0].dim(1)
   for r in 0..<rows {
-    let mut best = @tensor.read_f32_at(a, r * n)
+    let mut best = @tensor.read_f32_at(a, a_off + r * n)
     let mut arg = 0
     for i in 1..<n {
-      let v = @tensor.read_f32_at(a, r * n + i)
+      let v = @tensor.read_f32_at(a, a_off + r * n + i)
       if v > best {
         best = v
         arg = i
@@ -26,6 +27,6 @@ fn run_argmax(node : @graph.Node) -> Unit raise @tensor.Refused {
         arg = i
       }
     }
-    @tensor.write_i32_at(d, r, arg)
+    @tensor.write_i32_at(d, d_off + r, arg)
   }
 }
