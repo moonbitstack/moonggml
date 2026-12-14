@@ -13,15 +13,20 @@ fn run_soft_max(
   let dst = node.dst()
   let a = src[0].image()
   let d = dst.image()
-  let mask = if src.length() > 1 { Some(src[1].image()) } else { None }
-  let ne = dst.ne()
-  let n = ne[0]
-  let rows = ne[1] * ne[2] * ne[3]
+  let a_off = src[0].byte_offset() / 4
+  let d_off = dst.byte_offset() / 4
+  let mask = if src.length() > 1 {
+    Some((src[1].image(), src[1].byte_offset() / 4))
+  } else {
+    None
+  }
+  let n = dst.dim(0)
+  let rows = dst.n_elements() / n
   for r in 0..<rows {
     let at = r * n
-    let mut mx = weighted(a, mask, at, 0, scale)
+    let mut mx = weighted(a, a_off, mask, at, 0, scale)
     for i in 1..<n {
-      let v = weighted(a, mask, at, i, scale)
+      let v = weighted(a, a_off, mask, at, i, scale)
       if v > mx {
         mx = v
       }
@@ -29,12 +34,12 @@ fn run_soft_max(
     let mut total = 0.0
     for i in 0..<n {
       total = total +
-        @math.expf(weighted(a, mask, at, i, scale) - mx).to_double()
+        @math.expf(weighted(a, a_off, mask, at, i, scale) - mx).to_double()
     }
     let inv = Float::from_double(1.0 / total)
     for i in 0..<n {
-      let e = @math.expf(weighted(a, mask, at, i, scale) - mx)
-      @tensor.write_f32_at(d, at + i, e * inv)
+      let e = @math.expf(weighted(a, a_off, mask, at, i, scale) - mx)
+      @tensor.write_f32_at(d, d_off + at + i, e * inv)
     }
   }
 }
@@ -43,14 +48,15 @@ fn run_soft_max(
 /// One value of a row with the scale applied and the mask added.
 fn weighted(
   a : FixedArray[Byte],
-  mask : FixedArray[Byte]?,
+  a_off : Int32,
+  mask : (FixedArray[Byte], Int32)?,
   at : Int32,
   i : Int32,
   scale : Float,
 ) -> Float {
-  let v = @tensor.read_f32_at(a, at + i) * scale
+  let v = @tensor.read_f32_at(a, a_off + at + i) * scale
   match mask {
-    Some(mask) => v + @tensor.read_f32_at(mask, at + i)
+    Some((m, m_off)) => v + @tensor.read_f32_at(m, m_off + at + i)
     None => v
   }
 }

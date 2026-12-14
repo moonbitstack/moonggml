@@ -160,3 +160,45 @@ test "a row unpacks through several blocks" {
     assert_eq(values[i], 0.0F)
   }
 }
+
+///|
+test "Q8_K roundtrip and IQ4_NL / IQ4_XS unpack exact table values" {
+  let values = Array::make(256, 0.0F)
+  for i in 0..<256 {
+    values[i] = Float::from_int(i - 128) / 64.0F
+  }
+  let q8k_buf = FixedArray::make(@tensor.Q8_K.row_bytes(256), b'\x00')
+  @quant.quantize_into(dtype=@tensor.Q8_K, values=values[:], image=q8k_buf)
+  let q8k_back = @quant.dequantize_row(dtype=@tensor.Q8_K, image=q8k_buf, n=256)
+  for i in 0..<256 {
+    assert_eq((q8k_back[i] - values[i]).abs() <= 0.03F, true)
+  }
+
+  // IQ4_NL: scale=1.0 (0x3C00), low nibble=0 (-127), high nibble=15 (+113).
+  let iq4nl = FixedArray::make(18, b'\x00')
+  @tensor.write_u16_le(iq4nl, 0, 0x3C00)
+  for j in 0..<16 {
+    @tensor.write_u8(iq4nl, 2 + j, 0 | (15 << 4))
+  }
+  let iq4nl_vals = @quant.dequantize_row(
+    dtype=@tensor.IQ4_NL,
+    image=iq4nl,
+    n=32,
+  )
+  assert_eq(iq4nl_vals[0], -127.0F)
+  assert_eq(iq4nl_vals[16], 113.0F)
+
+  // IQ4_XS: d=1.0 (0x3C00), scales_h=0, scales_l=0 -> ls=0, dl=-32.0; nibble 8 -> +1 => -32.0.
+  let iq4xs = FixedArray::make(136, b'\x00')
+  @tensor.write_u16_le(iq4xs, 0, 0x3C00)
+  for j in 0..<128 {
+    @tensor.write_u8(iq4xs, 8 + j, 8 | (8 << 4))
+  }
+  let iq4xs_vals = @quant.dequantize_row(
+    dtype=@tensor.IQ4_XS,
+    image=iq4xs,
+    n=256,
+  )
+  assert_eq(iq4xs_vals[0], -32.0F)
+  assert_eq(iq4xs_vals[255], -32.0F)
+}

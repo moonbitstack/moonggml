@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonggml/wgpu"
+
+import {
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonwgpu",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Wgpu {
+  device : @moonwgpu.Device
+  adapter_name : String
+  tile : @moonbitstack/moontile/wgpu.WgpuBackend
+  buffers : Array[(@tensor.Tensor, @moonwgpu.Buffer)]
+}
+pub fn Wgpu::adapter_name(Self) -> String
+pub fn Wgpu::alloc(Self, @tensor.Tensor) -> Unit raise @tensor.Refused
+pub fn Wgpu::compute(Self, @graph.Graph, @backend.Slice) -> Unit raise @tensor.Refused
+pub fn Wgpu::device(Self) -> @moonwgpu.Device
+pub fn Wgpu::name(Self) -> String
+pub fn Wgpu::new(@moonwgpu.Device, adapter_name? : String) -> Self
+pub fn Wgpu::read_back(Self, @tensor.Tensor) -> Bytes raise @tensor.Refused
+pub fn Wgpu::supports_op(Self, @graph.Op) -> Bool
+pub fn Wgpu::upload(Self, @tensor.Tensor, Bytes) -> Unit raise @tensor.Refused
+pub impl @backend.Backend for Wgpu
+
+pub struct WgpuStorage {
+  buf : @moonwgpu.Buffer
+  len : Int32
+}
+pub fn WgpuStorage::buffer(Self) -> @moonwgpu.Buffer
+pub fn WgpuStorage::new(buf~ : @moonwgpu.Buffer, byte_len~ : Int32) -> Self
+pub impl @tensor.Storage for WgpuStorage
+
+// Type aliases
+
+// Traits

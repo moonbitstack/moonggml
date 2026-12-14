@@ -15,6 +15,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-26.04, macos-26, windows-2025]
     runs-on: ${{ matrix.os }}
@@ -31,9 +32,25 @@ jobs:
 
       - name: install-windows
         if: ${{ runner.os == 'Windows' }}
+        shell: pwsh
         run: |
-          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser; irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
-          "C:\Users\runneradmin\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          $ok = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+              if (Test-Path "$env:USERPROFILE\.moon\.install") {
+                Remove-Item -Recurse -Force "$env:USERPROFILE\.moon\.install" -ErrorAction SilentlyContinue
+              }
+              irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+              $ok = $true
+              break
+            } catch {
+              Write-Warning "install attempt $attempt failed: $_"
+              Start-Sleep -Seconds 5
+            }
+          }
+          if (-not $ok) { exit 1 }
+          "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: post install
         run: |
@@ -77,6 +94,12 @@ jobs:
           python3 scripts/check_site.py
           git -c core.autocrlf=false diff --exit-code
 
+      - name: formal proofs (moon prove)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          moon prove src/laws
+
       - name: the skills are valid
         if: runner.os == 'Linux'
         run: |
@@ -110,3 +133,30 @@ jobs:
 
       - name: the corpus is what the reference prints
         run: python3 scripts/reference/make_corpus.py --check --binary "${{ steps.reference.outputs.binary }}"
+
+  conformance:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install system deps (z3 + vulkan lavapipe)
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3 libvulkan-dev mesa-vulkan-drivers vulkan-tools
+          vulkaninfo --summary
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: live Vulkan lavapipe GPU-vs-CPU conformance
+        env:
+          MOONGGML_VULKAN_LIVE: "1"
+        run: |
+          moon update
+          moon prove src/laws
+          moon test --target native -p moonbitstack/moonggml/wgpu --deny-warn

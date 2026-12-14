@@ -1,6 +1,6 @@
 name = "moonbitstack/moonggml"
 
-version = "0.0.1"
+version = "0.1.0"
 
 readme = "README.md"
 
@@ -52,11 +52,19 @@ keywords = [
   "moonbit",
 ]
 
-description = "Tensors, computation graphs and the CPU backend that runs them, for MoonBit."
+description = "Unified training and inference tensor runtime: N-D strided views, GGUF block quantisation, algebraic rewrite and tiled fusion passes, static arena planner, device mesh sharding, and CPU/WebGPU backends for MoonBit."
 
 source = "src"
 
 import {
+  "moonbitlang/async@0.22.11",
   "moonbitstack/moonnum@0.4.1",
-  "moonbitstack/moongguf@0.1.1",
+  "moonbitstack/moongguf@0.1.3",
+  "moonbitstack/moonstl@0.3.1",
+  "moonbitstack/moonvar@0.3.3",
+  "moonbitstack/moonvec@0.2.0",
+  "moonbitstack/moonsmt@0.0.4",
+  "moonbitstack/moondask@0.1.0",
+  "moonbitstack/moontile@0.0.2",
+  "moonbitstack/moonwgpu@0.1.2",
 }

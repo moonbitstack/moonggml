@@ -5,9 +5,11 @@ import {
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/cpu",
   "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/mesh",
   "moonbitstack/moonggml/plan",
   "moonbitstack/moonggml/sched",
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/wgpu",
 }
 
 // Values
@@ -17,13 +19,31 @@ import {
 // Types and methods
 
 // Type aliases
+pub using @plan {type Arena}
+
+pub using @tensor {type Broken}
+
+pub using @mesh {type CollectiveKind}
+
+pub using @mesh {type CollectiveStep}
+
 pub using @cpu {type Cpu}
 
 pub using @graph {type Ctx}
 
+pub using @tensor {type DeviceKind}
+
+pub using @mesh {type DeviceMesh}
+
+pub using @tensor {type Dims}
+
 pub using @tensor {type Dtype}
 
+pub using @tensor {type Exceeded}
+
 pub using @plan {type Fresh}
+
+pub using @plan {type FusePass}
 
 pub using @graph {type Graph}
 
@@ -39,17 +59,25 @@ pub using @plan {type Plan}
 
 pub using @tensor {type Refused}
 
+pub using @plan {type RewritePass}
+
 pub using @graph {type Rope}
 
 pub using @graph {type RopeMode}
 
 pub using @sched {type Sched}
 
+pub using @mesh {type Sharding}
+
 pub using @backend {type Slice}
 
 pub using @plan {type Slot}
 
 pub using @tensor {type Tensor}
+
+pub using @wgpu {type Wgpu}
+
+pub using @wgpu {type WgpuStorage}
 
 pub using @backend {trait Backend}
 

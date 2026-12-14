@@ -136,7 +136,7 @@ test "a gather names rows, repeats allowed" {
   let ids = ctx.input(@tensor.Tensor::from_i32(ne=[4], data=[2, 0, 2, 1]))
   let out = ctx.get_rows(table, ids)
   run(ctx, out, true)
-  assert_eq(out.ne(), [2, 4, 1, 1])
+  assert_eq(out.ne(), [2, 4])
   assert_eq(out.to_f32(), [5.0F, 6.0F, 1.0F, 2.0F, 5.0F, 6.0F, 3.0F, 4.0F])
 }
 
@@ -261,7 +261,7 @@ test "a permutation moves the axes" {
   )
   let out = ctx.permute(x, axes=[1, 0, 2])
   run(ctx, out, true)
-  assert_eq(out.ne(), [2, 3, 1, 1])
+  assert_eq(out.ne(), [2, 3, 1])
   assert_eq(out.to_f32(), [0.0F, 3.0F, 1.0F, 4.0F, 2.0F, 5.0F])
 }
 

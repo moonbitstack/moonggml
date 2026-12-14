@@ -60,9 +60,9 @@
       <h1 data-en="Every public declaration" data-zh="全部公开声明">Every public declaration</h1>
       <p data-en="One page for every public type, function, value and trait, grouped by package and generated from the interfaces the compiler writes. Nothing here is maintained by hand." data-zh="全部公开类型、函数、值与契约，按包分组，由编译器写出的接口文件生成。这一页没有手工维护的内容。">One page for every public type, function, value and trait, grouped by package and generated from the interfaces the compiler writes. Nothing here is maintained by hand.</p>
       <div class="meta">
-        <span class="plain">v0.0.1</span>
-        <span>8 packages</span>
-        <span>172 declarations</span>
+        <span class="plain">v0.1.0</span>
+        <span>11 packages</span>
+        <span>291 declarations</span>
         <span data-en="Generated · pkg.generated.mbti" data-zh="生成 · pkg.generated.mbti">Generated · pkg.generated.mbti</span>
       </div>
     </div>
@@ -74,11 +74,14 @@
                   <li><a href="#pkg-backend">backend</a></li>
           <li><a href="#pkg-cpu">cpu</a></li>
           <li><a href="#pkg-graph">graph</a></li>
+          <li><a href="#pkg-laws">laws</a></li>
+          <li><a href="#pkg-mesh">mesh</a></li>
           <li><a href="#pkg-root">moonggml</a></li>
           <li><a href="#pkg-plan">plan</a></li>
           <li><a href="#pkg-quant">quant</a></li>
           <li><a href="#pkg-sched">sched</a></li>
           <li><a href="#pkg-tensor">tensor</a></li>
+          <li><a href="#pkg-wgpu">wgpu</a></li>
         </ol>
         <p class="toc-note" data-en="A package is public on its own. Import only the ones a program uses." data-zh="每个包都可以独立使用。只导入程序真正用到的包。">A package is public on its own. Import only the ones a program uses.</p>
       </aside>
@@ -88,7 +91,7 @@
           <label class="search">
             <input id="api-search" type="search" placeholder="Filter by name, type or operation" aria-label="Filter declarations" />
           </label>
-          <span class="api-count" id="api-count">172 declarations</span>
+          <span class="api-count" id="api-count">291 declarations</span>
         </div>
         <section class="pkg" id="pkg-backend" data-pkg="moonbitstack/moonggml/backend">
           <div class="pkg-hd">
@@ -160,7 +163,7 @@
         <section class="pkg" id="pkg-graph" data-pkg="moonbitstack/moonggml/graph">
           <div class="pkg-hd">
             <h2>graph</h2>
-            <span class="n">43 declarations</span>
+            <span class="n">57 declarations</span>
           </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub let rope : Rope</pre>
@@ -175,6 +178,10 @@
           <p class="decl-doc">Element by element sum.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::all_reduce(Self, @tensor.Tensor, op? : @mpi.ReduceOp) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Collective reduction across a device mesh axis.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::argmax(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
           <p class="decl-doc">The position of the largest number in each row of `a`, as I32.</p>
         </div>
@@ -185,6 +192,22 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::cpy(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
           <p class="decl-doc">A copy of `a`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::div(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Element by element quotient `a / b`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::donate(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Marks `tensor` as donated for in-place buffer aliasing and registers it as an input.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::exp(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">`exp(a)`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::fused_tile(Self, spec~ : @kernel.KernelSpec, src~ : Array[@tensor.Tensor], ne~ : Array[Int32]) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Attaches a fused `@moontile` kernel node directly to the graph.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::gelu(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
@@ -203,12 +226,20 @@
           <p class="decl-doc">Reads `tensor` from outside the graph: its numbers are already there, and no step produces it.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::log(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Natural logarithm `ln(a)`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
           <p class="decl-doc">Element by element product.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
-          <p class="decl-doc">`a[k, m] * b[k, n]` -&gt; `[m, n]`, with `a` allowed to be quantised. This is the shape a linear layer has: `a` holds the weights, one row of `k` per output, and `b` holds a batch of `n` inputs of length `k`.</p>
+          <p class="decl-doc">`a[k, m] * b[k, n, ...]` -&gt; `[m, n, ...]`, with `a` allowed to be quantised.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::neg(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">`-a`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::new() -&gt; Self</pre>
@@ -220,6 +251,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::permute(Self, @tensor.Tensor, axes~ : Array[Int32]) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
           <p class="decl-doc">Reorders the dimensions: result dimension `i` reads source dimension `axes[i]`. Three or four axes; the ones left out keep their place.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::relu(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">`max(0, a)`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::reshape(Self, @tensor.Tensor, ne~ : Array[Int32]) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
@@ -246,8 +281,24 @@
           <p class="decl-doc">A soft maximum over the first dimension of every row, times `scale` first and with `mask` added when there is one.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::sqrt(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">`sqrt(a)`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::sub(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Element by element difference `a - b`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::sum(Self, @tensor.Tensor, axis? : Int32) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">Sum reduction along `axis`, collapsing that dimension to 1.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::swiglu(Self, @tensor.Tensor, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
           <p class="decl-doc">`silu(a) * gate`: what a gated feed-forward layer multiplies.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Ctx::tanh(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
+          <p class="decl-doc">`tanh(a)`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Ctx::transpose(Self, @tensor.Tensor) -&gt; @tensor.Tensor raise @tensor.Refused</pre>
@@ -296,6 +347,10 @@
           <p class="decl-doc">The steps as one line, for a log: `mul_mat -&gt; rms_norm -&gt; silu`.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::with_nodes(nodes~ : Array[Node], inputs~ : Array[@tensor.Tensor], outputs~ : Array[@tensor.Tensor]) -&gt; Self</pre>
+          <p class="decl-doc">Reconstructs a `Graph` from rewritten nodes, inputs and outputs.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Node {
   op : Op
   src : Array[@tensor.Tensor]
@@ -321,8 +376,17 @@
   GetRows
   MulMat
   Add
+  Sub
   Mul
+  Div
   Scale(Float)
+  Relu
+  Exp
+  Log
+  Tanh
+  Neg
+  Sqrt
+  Sum(Int32)
   RmsNorm(Float)
   Norm(Float)
   Rope(Rope)
@@ -337,6 +401,8 @@
   View(Array[Int32])
   Reshape(Array[Int32])
   ArgMax
+  FusedTile(@kernel.KernelSpec)
+  AllReduce(@mpi.ReduceOp)
 }</pre>
         </div>
         <div class="decl">
@@ -346,6 +412,9 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Op::out_dtype(Self, Array[@tensor.Dtype]) -&gt; @tensor.Dtype</pre>
           <p class="decl-doc">The type a value of the operation has, given the types of its inputs.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Show for Op</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct Rope {
@@ -367,11 +436,133 @@
 }</pre>
         </div>
         </section>
+        <section class="pkg" id="pkg-laws" data-pkg="moonbitstack/moonggml/laws">
+          <div class="pkg-hd">
+            <h2>laws</h2>
+            <span class="n">4 declarations</span>
+          </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn align_up_ge_and_aligned(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Aligns `bytes` up to `align`: never shrinks below `bytes` and stays within one alignment step above `bytes`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn arena_disjoint_when_live_overlap(Int32, Int32, Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Non-overlapping arena interval check: when two slots are placed in disjoint byte ranges (`off_a + len_a &lt;= off_b` or `off_b + len_b &lt;= off_a`), their interiors cannot share any byte offset.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn donate_alias_preserves_bytes(Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Donated in-place buffer aliasing preserves the exact tensor byte length.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn shard_partition_exact(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Exact sharding partition: when `global_dim` is `parts * local_dim`, summing `parts` shards reconstructs `global_dim` without remainder.</p>
+        </div>
+        </section>
+        <section class="pkg" id="pkg-mesh" data-pkg="moonbitstack/moonggml/mesh">
+          <div class="pkg-hd">
+            <h2>mesh</h2>
+            <span class="n">19 declarations</span>
+          </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn execute_collective(@mpi.Comm, @tensor.Tensor, CollectiveStep) -&gt; @tensor.Tensor</pre>
+          <p class="decl-doc">Executes a `CollectiveStep` over an `@mpi.Comm` using zero-copy `@slice.MutByteSlice` ring/gather/scatter/broadcast primitives.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn local_shape(mesh~ : DeviceMesh, global_ne~ : Array[Int32], sharding~ : Sharding) -&gt; Array[Int32] raise @tensor.Refused</pre>
+          <p class="decl-doc">Computes the local per-rank shape for a global tensor shape under `sharding`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn plan_reshard(mesh~ : DeviceMesh, src~ : Sharding, dst~ : Sharding, rank? : Int32) -&gt; Array[CollectiveStep] raise @tensor.Refused</pre>
+          <p class="decl-doc">Lowers a `src -&gt; dst` sharding transition on `mesh` (for `rank`) into a sequence of MPI collective steps.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum CollectiveKind {
+  AllReduce(@mpi.ReduceOp)
+  AllGather(Int32)
+  ReduceScatter(@mpi.ReduceOp, Int32)
+  Broadcast(Int32)
+  NoOp
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct CollectiveStep {
+  kind : CollectiveKind
+  mesh_axis : Int32
+  group_ranks : Array[Int32]
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct DeviceMesh {
+  axes : Array[String]
+  shape : Array[Int32]
+  devices : Array[Int32]
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::axes(Self) -&gt; Array[String]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::axis_group(Self, Int32, Int32) -&gt; Array[Int32] raise @tensor.Refused</pre>
+          <p class="decl-doc">Returns all ranks in the collective subgroup along `mesh_axis` containing `rank`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::axis_index(Self, String) -&gt; Int32 raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::axis_size(Self, Int32) -&gt; Int32 raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::coords_of(Self, Int32) -&gt; Array[Int32] raise @tensor.Refused</pre>
+          <p class="decl-doc">Converts a flat rank `0..&lt;world_size` into N-D mesh coordinates.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::devices(Self) -&gt; Array[Int32]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::ndim(Self) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::new(axes~ : Array[String], shape~ : Array[Int32], devices? : Array[Int32]) -&gt; Self raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::rank_of(Self, Array[Int32]) -&gt; Int32 raise @tensor.Refused</pre>
+          <p class="decl-doc">Converts N-D mesh coordinates back into a flat rank.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::shape(Self) -&gt; Array[Int32]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DeviceMesh::world_size(Self) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum Sharding {
+  Replicated
+  Shard(axis~ : Int32, mesh_axis~ : Int32)
+  Partial(op~ : @mpi.ReduceOp, mesh_axis~ : Int32)
+  Spec(dims~ : Array[Int32?])
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Show for Sharding</pre>
+        </div>
+        </section>
         <section class="pkg" id="pkg-root" data-pkg="moonbitstack/moonggml">
           <div class="pkg-hd">
             <h2>moonggml</h2>
-            <span class="n">21 declarations</span>
+            <span class="n">34 declarations</span>
           </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @plan {type Arena}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @tensor {type Broken}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @mesh {type CollectiveKind}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @mesh {type CollectiveStep}</pre>
+        </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @cpu {type Cpu}</pre>
         </div>
@@ -379,10 +570,25 @@
           <pre class="decl-sig" data-nocheck>pub using @graph {type Ctx}</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @tensor {type DeviceKind}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @mesh {type DeviceMesh}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @tensor {type Dims}</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @tensor {type Dtype}</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @tensor {type Exceeded}</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @plan {type Fresh}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @plan {type FusePass}</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @graph {type Graph}</pre>
@@ -406,6 +612,9 @@
           <pre class="decl-sig" data-nocheck>pub using @tensor {type Refused}</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @plan {type RewritePass}</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @graph {type Rope}</pre>
         </div>
         <div class="decl">
@@ -415,6 +624,9 @@
           <pre class="decl-sig" data-nocheck>pub using @sched {type Sched}</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @mesh {type Sharding}</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @backend {type Slice}</pre>
         </div>
         <div class="decl">
@@ -422,6 +634,12 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @tensor {type Tensor}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @wgpu {type Wgpu}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @wgpu {type WgpuStorage}</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub using @backend {trait Backend}</pre>
@@ -439,10 +657,42 @@
         <section class="pkg" id="pkg-plan" data-pkg="moonbitstack/moonggml/plan">
           <div class="pkg-hd">
             <h2>plan</h2>
-            <span class="n">18 declarations</span>
+            <span class="n">39 declarations</span>
           </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub let arena : Arena</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub let fresh : Fresh</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub let fuse : FusePass</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub let rewrite : RewritePass</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn verify_rewrite_rules() -&gt; Array[(String, Bool)] raise @tensor.Broken</pre>
+          <p class="decl-doc">Formally verifies the algebraic rewrite laws using `@moonsmt.solve_smt2` (UNSAT refutation). Raises `@tensor.Broken` if any law fails.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct Arena {
+  align : Int32
+  max_bytes : Int32?
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Arena::new(align? : Int32, max_bytes? : Int32) -&gt; Self raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Arena::plan(Self, graph~ : @graph.Graph) -&gt; Plan</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Arena::plan_checked(Self, graph~ : @graph.Graph) -&gt; Plan raise @tensor.Exceeded</pre>
+          <p class="decl-doc">Plans `graph` into a single reusable arena slab, checking `max_bytes` if set.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Planner for Arena</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Fresh {
@@ -459,6 +709,19 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub impl Planner for Fresh</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct FusePass {
+  tile_block : Int32
+  staged : Bool
+  lower_elementwise : Bool
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn FusePass::new(tile_block? : Int32, staged? : Bool, lower_elementwise? : Bool) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Pass for FusePass</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Passes {
@@ -485,7 +748,17 @@
           <pre class="decl-sig" data-nocheck>pub struct Plan {
   slots : Array[Slot]
   peak_bytes : Int32
+  arena_bytes : Int32
+  uses_arena : Bool
 }</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Plan::arena_bytes(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Total arena slab size in bytes (equals `peak_bytes` for `Fresh`).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Plan::has_arena(Self) -&gt; Bool</pre>
+          <p class="decl-doc">Whether this plan packs buffers into a shared arena slab.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Plan::new(slots~ : Array[Slot]) -&gt; Self</pre>
@@ -499,7 +772,31 @@
           <p class="decl-doc">The buffers, in step order.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Plan::total_slot_bytes(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Sum of all individual slot sizes without reuse.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Plan::verify_non_overlap(Self) -&gt; Bool</pre>
+          <p class="decl-doc">Verifies that no two arena-backed slots with overlapping lifetimes occupy overlapping byte ranges.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Plan::with_arena(slots~ : Array[Slot], arena_bytes~ : Int32) -&gt; Self</pre>
+          <p class="decl-doc">A plan backed by a single contiguous arena of `arena_bytes`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub impl Show for Plan</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct RewritePass {
+  iter_limit : Int32
+  node_limit : Int32
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn RewritePass::new(iter_limit? : Int32, node_limit? : Int32) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Pass for RewritePass</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct Slot {
@@ -507,7 +804,12 @@
   bytes : Int32
   first : Int32
   last : Int32
+  offset : Int32
+  aliased_from : @tensor.Tensor?
 }</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Slot::new(tensor~ : @tensor.Tensor, bytes~ : Int32, first~ : Int32, last~ : Int32, offset? : Int32, aliased_from? : @tensor.Tensor) -&gt; Self</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait Pass {
@@ -546,7 +848,7 @@
         <section class="pkg" id="pkg-sched" data-pkg="moonbitstack/moonggml/sched">
           <div class="pkg-hd">
             <h2>sched</h2>
-            <span class="n">9 declarations</span>
+            <span class="n">12 declarations</span>
           </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Sched {
@@ -554,7 +856,12 @@
   planner : &amp;@plan.Planner
   mut plan : @plan.Plan?
   placements : Array[Placement]
+  owners : Array[Placement]
 }</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Sched::arena(backends~ : Array[&amp;@backend.Backend]) -&gt; Self raise @tensor.Refused</pre>
+          <p class="decl-doc">A schedule over these backends, packing intermediate lifetimes into a single reusable `Arena` slab with `Donate` aliasing.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Sched::backends(Self) -&gt; Array[&amp;@backend.Backend]</pre>
@@ -562,7 +869,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Sched::compute(Self, graph~ : @graph.Graph) -&gt; Unit raise @tensor.Refused</pre>
-          <p class="decl-doc">Runs the graph: reserves what the plan asks for, then hands each slice to its backend.</p>
+          <p class="decl-doc">Runs the graph: reserves what the plan asks for, bridges cross-device inputs when slices span multiple backends, and executes each slice.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Sched::fresh(backends~ : Array[&amp;@backend.Backend]) -&gt; Self raise @tensor.Refused</pre>
@@ -577,22 +884,30 @@
           <p class="decl-doc">The plan in force, or `None` before anything was reserved.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Sched::read_back(Self, @tensor.Tensor) -&gt; Bytes raise @tensor.Refused</pre>
+          <p class="decl-doc">Reads a tensor's bytes back from whichever backend currently owns it.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Sched::reserve(Self, graph~ : @graph.Graph) -&gt; @plan.Plan raise @tensor.Refused</pre>
-          <p class="decl-doc">Plans the graph and gives every value its memory. Reserving twice is harmless: a value that already has a place keeps it.</p>
+          <p class="decl-doc">Plans the graph and gives every value its memory, honouring `Arena` slabs and `Donate` in-place buffer aliasing.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Sched::run_with_passes(Self, graph~ : @graph.Graph, passes~ : @plan.Passes) -&gt; @graph.Graph raise @tensor.Refused</pre>
+          <p class="decl-doc">Applies `passes` to `graph`, then executes the rewritten graph.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Sched::set_tensor_backend(Self, tensor~ : @tensor.Tensor, backend~ : &amp;@backend.Backend) -&gt; Unit raise @tensor.Refused</pre>
-          <p class="decl-doc">Pins a value to a backend. Without a placement a value goes to the first backend that takes the step writing it, which with one backend is the only answer.</p>
+          <p class="decl-doc">Pins a value to a backend.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Sched::split(Self, graph~ : @graph.Graph) -&gt; Array[@backend.Slice] raise @tensor.Refused</pre>
-          <p class="decl-doc">Cuts the graph into runs of steps that one backend takes. The steps keep their order; a boundary appears where the backend changes.</p>
+          <p class="decl-doc">Cuts the graph into runs of steps that one backend takes.</p>
         </div>
         </section>
         <section class="pkg" id="pkg-tensor" data-pkg="moonbitstack/moonggml/tensor">
           <div class="pkg-hd">
             <h2>tensor</h2>
-            <span class="n">64 declarations</span>
+            <span class="n">94 declarations</span>
           </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn bf16_to_f32(Int32) -&gt; Float</pre>
@@ -659,12 +974,69 @@
           <p class="decl-doc">Writes one byte.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) suberror Broken {
+  Broken(String)
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Show for Broken</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) suberror Exceeded {
+  Exceeded(limit~ : Int32, got~ : Int32, what~ : String)
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Show for Exceeded</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) suberror Refused {
   Refused(String)
 }</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub impl Show for Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum DeviceKind {
+  Host
+  Wgpu
+  Wnpu
+  Custom(String)
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct Dims {
+  rank : Int32
+  d0 : Int32
+  d1 : Int32
+  d2 : Int32
+  d3 : Int32
+  d4 : Int32
+  d5 : Int32
+  extra : Array[Int32]?
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::get(Self, Int32) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::get_or(Self, Int32, Int32) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::of(Array[Int32]) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::product(Self) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::rank(Self) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::to_array(Self) -&gt; Array[Int32]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Dims::to_ne4(Self) -&gt; Array[Int32]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) enum Dtype {
@@ -680,6 +1052,9 @@
   Q4_K
   Q5_K
   Q6_K
+  Q8_K
+  IQ4_NL
+  IQ4_XS
   I32
   BF16
 }</pre>
@@ -754,30 +1129,51 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Tensor {
   dtype : Dtype
-  ne : Array[Int32]
-  nb : Array[Int32]
+  shape : Dims
+  strides : Dims
+  mut byte_offset : Int32
   name : String
+  mut donated : Bool
   mut storage : &amp;Storage?
 }</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::aliases(Self, Self) -&gt; Bool</pre>
+          <p class="decl-doc">Whether `self` and `other` share the same underlying `&amp;Storage` instance.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::broadcast_view(Self, ne~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Zero-copy broadcast view (sets stride to `0` along expanded unit axes).</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::byte_len(Self) -&gt; Int32</pre>
-          <p class="decl-doc">How many bytes the tensor holds.</p>
+          <p class="decl-doc">How many bytes the tensor holds when laid out contiguously.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::byte_offset(Self) -&gt; Int32</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::bytes(Self) -&gt; Bytes raise Refused</pre>
-          <p class="decl-doc">A copy of the bytes.</p>
+          <p class="decl-doc">A contiguous copy of the tensor's bytes.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::clear_storage(Self) -&gt; Unit</pre>
           <p class="decl-doc">Drops the storage, so the numbers are gone but the shape is not.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::dim(Self, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Extent along `axis`, returning `1` for trailing axes beyond `ndim`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::donate(Self) -&gt; Self</pre>
+          <p class="decl-doc">Marks this tensor as donated for in-place buffer aliasing.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::dtype(Self) -&gt; Dtype</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::f32_at(Self, Int32) -&gt; Float raise Refused</pre>
-          <p class="decl-doc">The float at element `index`.</p>
+          <p class="decl-doc">The float at logical element `index`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::from_f32(ne~ : Array[Int32], data~ : Array[Float], name? : String) -&gt; Self raise Refused</pre>
@@ -785,22 +1181,33 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::from_f32_bits(ne~ : Array[Int32], bits~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
-          <p class="decl-doc">A float tensor holding the values whose bit patterns are in `bits`. The pattern is the value: nothing is rounded on the way in, so a test can name the exact input a reference produced.</p>
+          <p class="decl-doc">A float tensor holding the values whose bit patterns are in `bits`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::from_i32(ne~ : Array[Int32], data~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
           <p class="decl-doc">An integer tensor holding `data` in host memory.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::from_ndarray(@moonvec.NDArray, name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Wraps a `@moonvec.NDArray` as a host `Tensor` (materialising if non-contiguous).</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::image(Self) -&gt; FixedArray[Byte] raise Refused</pre>
-          <p class="decl-doc">The bytes, which only a tensor whose numbers are on the host has.</p>
+          <p class="decl-doc">The backing host image, if this tensor lives on the host.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::is_contiguous(Self) -&gt; Bool</pre>
-          <p class="decl-doc">Whether the tensor is one contiguous run of blocks, which is the only layout the kernels accept.</p>
+          <p class="decl-doc">Whether the tensor is one contiguous run of elements/blocks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::is_donated(Self) -&gt; Bool</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::is_quantized(Self) -&gt; Bool</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::materialize(Self, name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Copies any strided/offset host view into a fresh contiguous host tensor.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::n_elements(Self) -&gt; Int32</pre>
@@ -811,15 +1218,23 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::nb(Self) -&gt; Array[Int32]</pre>
-          <p class="decl-doc">The four strides, in bytes. The first stride is the size of one block for a quantised tensor, so a row is `ne[0] / block_size` of them.</p>
+          <p class="decl-doc">The N-dimensional strides, in bytes.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::ndim(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Number of dimensions of this tensor.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::ne(Self) -&gt; Array[Int32]</pre>
-          <p class="decl-doc">The four dimensions, padded with ones.</p>
+          <p class="decl-doc">The exact N-dimensional shape.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::ne4(Self) -&gt; Array[Int32]</pre>
+          <p class="decl-doc">The shape padded to four dimensions with ones, for legacy 4D kernels.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::new(dtype~ : Dtype, ne~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
-          <p class="decl-doc">A tensor with no numbers yet: the shape and type are checked, the strides are derived, the storage is left for a backend to fill.</p>
+          <p class="decl-doc">A tensor with no numbers yet: the shape and type are checked, the strides are derived, and the storage is left for a backend to fill.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::of_bytes(dtype~ : Dtype, ne~ : Array[Int32], bytes~ : Bytes, name? : String) -&gt; Self raise Refused</pre>
@@ -830,6 +1245,20 @@
           <p class="decl-doc">A tensor of any type over an image the caller already has. The image is used as it is, so a caller that fills it later fills the tensor.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::permute_view(Self, axes~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Zero-copy axis permutation view sharing the underlying storage.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::reshape_view(Self, ne~ : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Zero-copy reshape view (requires `is_contiguous()`).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::set_byte_offset(Self, Int32) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::set_donated(Self, Bool) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::set_storage(Self, &amp;Storage) -&gt; Unit</pre>
           <p class="decl-doc">Points the tensor at storage. A backend calls this once it has allocated.</p>
         </div>
@@ -838,19 +1267,31 @@
           <p class="decl-doc">The shape as it is written in a log: `2x3x128`, trailing ones left off.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::slice_view(Self, starts~ : Array[Int32], sizes~ : Array[Int32], steps? : Array[Int32], name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Zero-copy strided slice view sharing the underlying storage.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::storage(Self) -&gt; &amp;Storage?</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::to_f32(Self) -&gt; Array[Float] raise Refused</pre>
-          <p class="decl-doc">The numbers as floats, in the order they are stored.</p>
+          <p class="decl-doc">The numbers as floats, in logical row-major order (honouring views and offsets).</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::to_i32(Self) -&gt; Array[Int32] raise Refused</pre>
-          <p class="decl-doc">The integers, in the order they are stored.</p>
+          <p class="decl-doc">The integers, in logical order.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Tensor::with_name(Self, name~ : String) -&gt; Self raise Refused</pre>
-          <p class="decl-doc">The name a later copy carries, for a graph that wants to point at the value it was built from.</p>
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::to_ndarray(Self) -&gt; @moonvec.NDArray raise Refused</pre>
+          <p class="decl-doc">Converts a host tensor into a `@moonvec.NDArray` sharing or copying its bytes.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::transpose_view(Self, axis0? : Int32, axis1? : Int32, name? : String) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Zero-copy transpose view swapping `axis0` and `axis1`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Tensor::with_name(Self, name~ : String) -&gt; Self</pre>
+          <p class="decl-doc">A copy of the descriptor sharing the same storage and layout with `name`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Tensor::with_storage(dtype~ : Dtype, ne~ : Array[Int32], storage~ : &amp;Storage, name? : String) -&gt; Self raise Refused</pre>
@@ -863,7 +1304,67 @@
           <pre class="decl-sig" data-nocheck>pub(open) trait Storage {
   fn byte_len(Self) -&gt; Int32
   fn host_image(Self) -&gt; FixedArray[Byte]?
+  fn device_kind(Self) -&gt; DeviceKind = _
 }</pre>
+        </div>
+        </section>
+        <section class="pkg" id="pkg-wgpu" data-pkg="moonbitstack/moonggml/wgpu">
+          <div class="pkg-hd">
+            <h2>wgpu</h2>
+            <span class="n">15 declarations</span>
+          </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct Wgpu {
+  device : @moonwgpu.Device
+  adapter_name : String
+  tile : @moonbitstack/moontile/wgpu.WgpuBackend
+  buffers : Array[(@tensor.Tensor, @moonwgpu.Buffer)]
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::adapter_name(Self) -&gt; String</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::alloc(Self, @tensor.Tensor) -&gt; Unit raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::compute(Self, @graph.Graph, @backend.Slice) -&gt; Unit raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::device(Self) -&gt; @moonwgpu.Device</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::name(Self) -&gt; String</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::new(@moonwgpu.Device, adapter_name? : String) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::read_back(Self, @tensor.Tensor) -&gt; Bytes raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::supports_op(Self, @graph.Op) -&gt; Bool</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Wgpu::upload(Self, @tensor.Tensor, Bytes) -&gt; Unit raise @tensor.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl @backend.Backend for Wgpu</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct WgpuStorage {
+  buf : @moonwgpu.Buffer
+  len : Int32
+}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn WgpuStorage::buffer(Self) -&gt; @moonwgpu.Buffer</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn WgpuStorage::new(buf~ : @moonwgpu.Buffer, byte_len~ : Int32) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl @tensor.Storage for WgpuStorage</pre>
         </div>
         </section>
       </div>

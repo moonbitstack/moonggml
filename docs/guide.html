@@ -89,7 +89,7 @@
             <h2 data-en="Install and import" data-zh="安装与导入">Install and import</h2>
             <span class="tag" data-en="moon add" data-zh="moon add">moon add</span>
           </div>
-          <p data-en="The library is one module with eight packages. Import the ones a program uses; each is public on its own." data-zh="这个库是一个模块、八个包。按需导入，每个包都可以独立使用。">The library is one module with eight packages. Import the ones a program uses; each is public on its own.</p>
+          <p data-en="The library is one module with eleven packages (including `mesh`, `wgpu`, `laws`, and `Arena`/`RewritePass`/`FusePass`). Import the ones a program uses; each is public on its own." data-zh="这个库是一个模块、八个包。按需导入，每个包都可以独立使用。">The library is one module with eleven packages (including `mesh`, `wgpu`, `laws`, and `Arena`/`RewritePass`/`FusePass`). Import the ones a program uses; each is public on its own.</p>
           <div class="codeblock">
             <div class="codeblock-hd"><span data-en="shell" data-zh="终端">shell</span><span>01</span></div>
             <pre data-nocheck>moon add moonbitstack/moonggml</pre>
@@ -121,7 +121,8 @@
 assert_eq(t.shape_text(), "2x3")
 assert_eq(t.n_elements(), 6)
 assert_eq(t.byte_len(), 24)
-assert_eq(t.ne().length(), 4)
+assert_eq(t.ne(), [2, 3])
+assert_eq(t.ne4().length(), 4)
 
 let block = @tensor.Tensor::new(dtype=@tensor.Q4_K, ne=[256, 1])
 assert_eq(block.byte_len(), 144)</pre>

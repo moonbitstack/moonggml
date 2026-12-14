@@ -29,7 +29,7 @@ test "a matrix product takes the outer dimensions" {
   let a = ctx.input(f32([8, 4], 1.0F))
   let b = ctx.input(f32([8, 5], 1.0F))
   let out = ctx.mul_mat(a, b)
-  assert_eq(out.ne(), [4, 5, 1, 1])
+  assert_eq(out.ne(), [4, 5])
   assert_eq(out.dtype(), @tensor.F32)
   assert_eq(ctx.graph().len(), 1)
   assert_eq(ctx.graph().inputs().length(), 2)
@@ -65,7 +65,7 @@ test "a gather takes the row count from the numbers it gathers" {
   let ctx = @graph.Ctx::new()
   let table = ctx.input(f32([8, 5], 1.0F))
   let ids = ctx.input(@tensor.Tensor::from_i32(ne=[3], data=[0, 1, 2]))
-  assert_eq(ctx.get_rows(table, ids).ne(), [8, 3, 1, 1])
+  assert_eq(ctx.get_rows(table, ids).ne(), [8, 3])
 }
 
 ///|
@@ -86,8 +86,8 @@ test "element wise operations keep the shape and need it to match" {
   let ctx = @graph.Ctx::new()
   let a = ctx.input(f32([4, 3], 1.0F))
   let b = ctx.input(f32([4, 3], 2.0F))
-  assert_eq(ctx.add(a, b).ne(), [4, 3, 1, 1])
-  assert_eq(ctx.mul(a, b).ne(), [4, 3, 1, 1])
+  assert_eq(ctx.add(a, b).ne(), [4, 3])
+  assert_eq(ctx.mul(a, b).ne(), [4, 3])
   let other = ctx.input(f32([4, 4], 1.0F))
   assert_eq(
     refused(fn() -> Unit raise @tensor.Refused { let _ = ctx.add(a, other) }),
@@ -101,7 +101,7 @@ test "a rotation turns pairs of the first dimension" {
   let x = ctx.input(f32([64, 2, 3], 1.0F))
   let pos = ctx.input(@tensor.Tensor::from_i32(ne=[3], data=[0, 1, 2]))
   let out = ctx.rope(x, pos)
-  assert_eq(out.ne(), [64, 2, 3, 1])
+  assert_eq(out.ne(), [64, 2, 3])
   // The default leaves the number of turned features to the first dimension.
   assert_eq(
     refused(fn() -> Unit raise @tensor.Refused { let _ = ctx.rope(x, pos) }),
@@ -172,7 +172,7 @@ test "a soft maximum takes a mask of the same shape" {
 test "a permutation names every dimension once" {
   let ctx = @graph.Ctx::new()
   let x = ctx.input(f32([3, 4, 5], 1.0F))
-  assert_eq(ctx.permute(x, axes=[1, 2, 0]).ne(), [4, 5, 3, 1])
+  assert_eq(ctx.permute(x, axes=[1, 2, 0]).ne(), [4, 5, 3])
   assert_eq(ctx.permute(x, axes=[2, 0, 1, 3]).ne(), [5, 3, 4, 1])
   assert_eq(
     refused(fn() -> Unit raise @tensor.Refused {
@@ -192,15 +192,15 @@ test "a permutation names every dimension once" {
 test "a transpose swaps the first two dimensions" {
   let ctx = @graph.Ctx::new()
   let x = ctx.input(f32([3, 4], 1.0F))
-  assert_eq(ctx.transpose(x).ne(), [4, 3, 1, 1])
+  assert_eq(ctx.transpose(x).ne(), [4, 3])
 }
 
 ///|
 test "a view keeps the count of elements" {
   let ctx = @graph.Ctx::new()
   let x = ctx.input(f32([2, 3, 4], 1.0F))
-  assert_eq(ctx.view(x, ne=[6, 4]).ne(), [6, 4, 1, 1])
-  assert_eq(ctx.reshape(x, ne=[4, 6]).ne(), [4, 6, 1, 1])
+  assert_eq(ctx.view(x, ne=[6, 4]).ne(), [6, 4])
+  assert_eq(ctx.reshape(x, ne=[4, 6]).ne(), [4, 6])
   assert_eq(
     refused(fn() -> Unit raise @tensor.Refused {
       let _ = ctx.view(x, ne=[5, 5])
@@ -214,7 +214,7 @@ test "an argmax reads a matrix and answers one number per row" {
   let ctx = @graph.Ctx::new()
   let x = ctx.input(f32([50, 3], 0.0F))
   let out = ctx.argmax(x)
-  assert_eq(out.ne(), [3, 1, 1, 1])
+  assert_eq(out.ne(), [3])
   assert_eq(out.dtype(), @tensor.I32)
   let cube = ctx.input(f32([4, 4, 4], 0.0F))
   assert_eq(
@@ -270,4 +270,22 @@ test "a context builds the graph in the order it was told" {
   assert_eq(ctx.graph().node(1).op().name(), "rms_norm")
   assert_eq(ctx.graph().node(0).src().length(), 1)
   assert_eq(ctx.graph().node(1).dst().shape_text(), "4")
+}
+
+///|
+test "new elementwise, reduction and donate ops build exact shapes" {
+  let ctx = @graph.Ctx::new()
+  let a = ctx.donate(f32([4, 3], 2.0F))
+  let b = ctx.input(f32([4, 3], 1.0F))
+  assert_eq(a.is_donated(), true)
+  assert_eq(ctx.sub(a, b).ne(), [4, 3])
+  assert_eq(ctx.div(a, b).ne(), [4, 3])
+  assert_eq(ctx.relu(a).ne(), [4, 3])
+  assert_eq(ctx.exp(a).ne(), [4, 3])
+  assert_eq(ctx.log(a).ne(), [4, 3])
+  assert_eq(ctx.tanh(a).ne(), [4, 3])
+  assert_eq(ctx.neg(a).ne(), [4, 3])
+  assert_eq(ctx.sqrt(a).ne(), [4, 3])
+  assert_eq(ctx.sum(a, axis=0).ne(), [1, 3])
+  assert_eq(ctx.sum(a, axis=1).ne(), [4, 1])
 }

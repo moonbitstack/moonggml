@@ -65,12 +65,14 @@ fn plan_fresh(planner : Fresh, graph : @graph.Graph) -> Plan {
         last = nodes.length() - 1
       }
     }
-    slots.push({
-      tensor: dst,
-      bytes: round_up(dst.byte_len(), planner.align),
-      first: i,
-      last,
-    })
+    slots.push(
+      Slot::new(
+        tensor=dst,
+        bytes=round_up(dst.byte_len(), planner.align),
+        first=i,
+        last~,
+      ),
+    )
   }
   Plan::new(slots~)
 }

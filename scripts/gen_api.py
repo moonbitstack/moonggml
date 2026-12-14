@@ -15,7 +15,7 @@ INDEX = ROOT / "docs" / "index.html"
 CORPUS = ROOT / "src" / "internal" / "corpus" / "corpus_data.mbt"
 
 DECL_SRC = re.compile(
-    r"^pub(?:\([a-z]+\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
+    r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
 SKIP_IMPL = re.compile(r"::(equal|not_equal|output|to_string|to_repr|hash|hash_combine|compare)\(")
 
@@ -74,7 +74,7 @@ def parse_mbti(mbti_path: pathlib.Path):
         if SKIP_IMPL.search(line):
             continue
         name_m = re.search(
-            r"^pub(?:\([a-z]+\))?\s+(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type|impl(?:\[[^\]]*\])?|using)\s+(.+)$",
+            r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type|impl(?:\[[^\]]*\])?|using)\s+(.+)$",
             line,
         )
         key = name_m.group(1).split("(")[0].strip() if name_m else line

@@ -23,8 +23,10 @@ PACKAGES = [
     "moonbitstack/moonggml/quant",
     "moonbitstack/moonggml/graph",
     "moonbitstack/moonggml/plan",
+    "moonbitstack/moonggml/mesh",
     "moonbitstack/moonggml/backend",
     "moonbitstack/moonggml/cpu",
+    "moonbitstack/moonggml/wgpu",
     "moonbitstack/moonggml/sched",
 ]
 

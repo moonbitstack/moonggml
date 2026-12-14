@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/plan",
+  "moonbitstack/moonggml/mesh",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/cpu",
+  "moonbitstack/moonggml/sched",
+  "moonbitstack/moondask/mpi",
+}
+
+pkgtype(kind: "executable")

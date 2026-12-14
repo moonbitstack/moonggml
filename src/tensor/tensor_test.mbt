@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-test "a shape is padded to four dimensions and the strides follow" {
+test "a shape keeps exact N-D rank and padded ne4, and strides follow" {
   let t = @tensor.Tensor::new(dtype=@tensor.F32, ne=[8, 4], name="w")
-  assert_eq(t.ne(), [8, 4, 1, 1])
-  assert_eq(t.nb(), [4, 32, 128, 128])
+  assert_eq(t.ne(), [8, 4])
+  assert_eq(t.ne4(), [8, 4, 1, 1])
+  assert_eq(t.nb(), [4, 32])
   assert_eq(t.n_elements(), 32)
   assert_eq(t.byte_len(), 128)
   assert_eq(t.shape_text(), "8x4")
@@ -15,7 +16,7 @@ test "a shape is padded to four dimensions and the strides follow" {
 ///|
 test "a quantised tensor strides in blocks" {
   let t = @tensor.Tensor::new(dtype=@tensor.Q4_0, ne=[64, 2])
-  assert_eq(t.nb(), [18, 36, 72, 72])
+  assert_eq(t.nb(), [18, 36])
   assert_eq(t.byte_len(), 72)
   assert_eq(t.is_quantized(), true)
 }
@@ -58,14 +59,15 @@ test "a shape of no dimensions is refused" {
 }
 
 ///|
-test "five dimensions are refused" {
-  let mut said = ""
-  try {
-    let _ = @tensor.Tensor::new(dtype=@tensor.F32, ne=[2, 2, 2, 2, 2])
-  } catch {
-    @tensor.Refused(message) => said = message
-  }
-  assert_eq(said, "a tensor has at most four dimensions, 5 given")
+test "higher-rank 5D and 8D tensors store exact shapes without 4D ceiling" {
+  let t5 = @tensor.Tensor::new(dtype=@tensor.F32, ne=[2, 2, 2, 2, 2])
+  assert_eq(t5.ndim(), 5)
+  assert_eq(t5.n_elements(), 32)
+  let t8 = @tensor.Tensor::new(dtype=@tensor.F32, ne=[2, 1, 2, 1, 2, 1, 2, 1])
+  assert_eq(t8.ndim(), 8)
+  assert_eq(t8.n_elements(), 16)
+  assert_eq(t8.dim(6), 2)
+  assert_eq(t8.dim(9), 1)
 }
 
 ///|
@@ -128,5 +130,58 @@ test "the debug form names the type, the shape and the name" {
     data=Array::make(6, 0.0F),
     name="w",
   )
-  debug_inspect(t, content="F32[2, 3, 1, 1] \"w\"")
+  debug_inspect(t, content="F32[2, 3] \"w\"")
+}
+
+///|
+test "zero-copy slice, transpose, permute, reshape, broadcast views and materialize" {
+  let base = @tensor.Tensor::from_f32(
+    ne=[3, 2],
+    data=[1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F],
+    name="base",
+  )
+  let tr = base.transpose_view()
+  assert_eq(tr.aliases(base), true)
+  assert_eq(tr.is_contiguous(), false)
+  assert_eq(tr.ne(), [2, 3])
+  assert_eq(tr.to_f32(), [1.0F, 4.0F, 2.0F, 5.0F, 3.0F, 6.0F])
+
+  let mat = tr.materialize()
+  assert_eq(mat.is_contiguous(), true)
+  assert_eq(mat.aliases(base), false)
+  assert_eq(mat.to_f32(), [1.0F, 4.0F, 2.0F, 5.0F, 3.0F, 6.0F])
+
+  let sl = base.slice_view(starts=[1, 0], sizes=[2, 2])
+  assert_eq(sl.aliases(base), true)
+  assert_eq(sl.to_f32(), [2.0F, 3.0F, 5.0F, 6.0F])
+
+  let pm = base.permute_view(axes=[1, 0])
+  assert_eq(pm.to_f32(), [1.0F, 4.0F, 2.0F, 5.0F, 3.0F, 6.0F])
+
+  let rs = base.reshape_view(ne=[2, 3])
+  assert_eq(rs.aliases(base), true)
+  assert_eq(rs.ne(), [2, 3])
+
+  let row = @tensor.Tensor::from_f32(ne=[3, 1], data=[10.0F, 20.0F, 30.0F])
+  let bc = row.broadcast_view(ne=[3, 2])
+  assert_eq(bc.aliases(row), true)
+  assert_eq(bc.to_f32(), [10.0F, 20.0F, 30.0F, 10.0F, 20.0F, 30.0F])
+}
+
+///|
+test "donate marks in-place eligibility and moonvec bridge roundtrips" {
+  let t = @tensor.Tensor::from_f32(ne=[2, 2], data=[1.0F, 2.0F, 3.0F, 4.0F]).donate()
+  assert_eq(t.is_donated(), true)
+  let arr = t.to_ndarray()
+  assert_eq(arr.shape(), [2, 2])
+  let back = @tensor.Tensor::from_ndarray(arr, name="back")
+  assert_eq(back.to_f32(), [1.0F, 2.0F, 3.0F, 4.0F])
+}
+
+///|
+test "Exceeded and Broken errors format cleanly" {
+  let ex : @tensor.Exceeded = @tensor.Exceeded(limit=64, got=128, what="arena")
+  assert_eq(Show::to_string(ex), "arena exceeded limit 64 (got 128)")
+  let br : @tensor.Broken = @tensor.Broken("smt check failed")
+  assert_eq(Show::to_string(br), "smt check failed")
 }

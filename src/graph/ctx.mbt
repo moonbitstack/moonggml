@@ -59,6 +59,16 @@ pub fn Ctx::zeros(
 }
 
 ///|
+/// Marks `tensor` as donated for in-place buffer aliasing and registers it as
+/// an input.
+pub fn Ctx::donate(
+  self : Ctx,
+  tensor : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  self.input(tensor.donate())
+}
+
+///|
 /// Asks the graph to keep a value, so it survives the run and can be read back.
 pub fn Ctx::output(self : Ctx, tensor : @tensor.Tensor) -> @tensor.Tensor {
   self.graph.outputs.push(tensor)
@@ -96,10 +106,11 @@ fn need_same_shape(
   b : @tensor.Tensor,
   op : String,
 ) -> Unit raise @tensor.Refused {
-  let x = a.ne()
-  let y = b.ne()
-  for i in 0..<4 {
-    if x[i] != y[i] {
+  let ra = a.ndim()
+  let rb = b.ndim()
+  let max_r = if ra > rb { ra } else { rb }
+  for i in 0..<max_r {
+    if a.dim(i) != b.dim(i) {
       raise @tensor.Refused(
         "\{op} needs one shape; \{a.shape_text()} and \{b.shape_text()} differ in dimension \{i}",
       )
@@ -108,10 +119,7 @@ fn need_same_shape(
 }
 
 ///|
-/// `a[k, m] * b[k, n]` -> `[m, n]`, with `a` allowed to be quantised.
-///
-/// This is the shape a linear layer has: `a` holds the weights, one row of `k`
-/// per output, and `b` holds a batch of `n` inputs of length `k`.
+/// `a[k, m] * b[k, n, ...]` -> `[m, n, ...]`, with `a` allowed to be quantised.
 pub fn Ctx::mul_mat(
   self : Ctx,
   a : @tensor.Tensor,
@@ -123,14 +131,20 @@ pub fn Ctx::mul_mat(
     )
   }
   need_f32(b, "mul_mat")
-  let ane = a.ne()
-  let bne = b.ne()
-  if ane[0] != bne[0] {
+  if a.dim(0) != b.dim(0) {
     raise @tensor.Refused(
       "mul_mat needs the same inner length; \{a.shape_text()} and \{b.shape_text()} differ",
     )
   }
-  self.apply(op=MulMat, src=[a, b], ne=[ane[1], bne[1], bne[2], bne[3]])
+  let b_rank = b.ndim()
+  let out_rank = if b_rank < 2 { 2 } else { b_rank }
+  let out_ne = Array::make(out_rank, 1)
+  out_ne[0] = a.dim(1)
+  out_ne[1] = b.dim(1)
+  for i in 2..<out_rank {
+    out_ne[i] = b.dim(i)
+  }
+  self.apply(op=MulMat, src=[a, b], ne=out_ne)
 }
 
 ///|
@@ -150,9 +164,8 @@ pub fn Ctx::get_rows(
       "get_rows reads row numbers from I32; \{ids.dtype()} given",
     )
   }
-  let ane = a.ne()
   let count = ids.n_elements()
-  self.apply(op=GetRows, src=[a, ids], ne=[ane[0], count, 1, 1])
+  self.apply(op=GetRows, src=[a, ids], ne=[a.dim(0), count])
 }
 
 ///|
@@ -169,6 +182,19 @@ pub fn Ctx::add(
 }
 
 ///|
+/// Element by element difference `a - b`.
+pub fn Ctx::sub(
+  self : Ctx,
+  a : @tensor.Tensor,
+  b : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "sub")
+  need_same_shape(a, b, "sub")
+  need_f32(b, "sub")
+  self.apply(op=Sub, src=[a, b], ne=a.ne())
+}
+
+///|
 /// Element by element product.
 pub fn Ctx::mul(
   self : Ctx,
@@ -182,6 +208,19 @@ pub fn Ctx::mul(
 }
 
 ///|
+/// Element by element quotient `a / b`.
+pub fn Ctx::div(
+  self : Ctx,
+  a : @tensor.Tensor,
+  b : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "div")
+  need_same_shape(a, b, "div")
+  need_f32(b, "div")
+  self.apply(op=Div, src=[a, b], ne=a.ne())
+}
+
+///|
 /// Every number times a constant.
 pub fn Ctx::scale(
   self : Ctx,
@@ -190,6 +229,104 @@ pub fn Ctx::scale(
 ) -> @tensor.Tensor raise @tensor.Refused {
   need_f32(a, "scale")
   self.apply(op=Scale(scale), src=[a], ne=a.ne())
+}
+
+///|
+/// `max(0, a)`.
+pub fn Ctx::relu(
+  self : Ctx,
+  a : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "relu")
+  self.apply(op=Relu, src=[a], ne=a.ne())
+}
+
+///|
+/// `exp(a)`.
+pub fn Ctx::exp(
+  self : Ctx,
+  a : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "exp")
+  self.apply(op=Exp, src=[a], ne=a.ne())
+}
+
+///|
+/// Natural logarithm `ln(a)`.
+pub fn Ctx::log(
+  self : Ctx,
+  a : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "log")
+  self.apply(op=Log, src=[a], ne=a.ne())
+}
+
+///|
+/// `tanh(a)`.
+pub fn Ctx::tanh(
+  self : Ctx,
+  a : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "tanh")
+  self.apply(op=Tanh, src=[a], ne=a.ne())
+}
+
+///|
+/// `-a`.
+pub fn Ctx::neg(
+  self : Ctx,
+  a : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "neg")
+  self.apply(op=Neg, src=[a], ne=a.ne())
+}
+
+///|
+/// `sqrt(a)`.
+pub fn Ctx::sqrt(
+  self : Ctx,
+  a : @tensor.Tensor,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "sqrt")
+  self.apply(op=Sqrt, src=[a], ne=a.ne())
+}
+
+///|
+/// Sum reduction along `axis`, collapsing that dimension to 1.
+pub fn Ctx::sum(
+  self : Ctx,
+  a : @tensor.Tensor,
+  axis~ : Int32 = 0,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "sum")
+  if axis < 0 || axis >= a.ndim() {
+    raise @tensor.Refused("sum axis \{axis} out of range for rank \{a.ndim()}")
+  }
+  let out_ne = a.ne()
+  out_ne[axis] = 1
+  self.apply(op=Sum(axis), src=[a], ne=out_ne)
+}
+
+///|
+/// Attaches a fused `@moontile` kernel node directly to the graph.
+pub fn Ctx::fused_tile(
+  self : Ctx,
+  spec~ : @kernel.KernelSpec,
+  src~ : Array[@tensor.Tensor],
+  ne~ : Array[Int32],
+) -> @tensor.Tensor raise @tensor.Refused {
+  self.apply(op=FusedTile(spec), src~, ne~)
+}
+
+///|
+/// Collective reduction across a device mesh axis.
+pub fn Ctx::all_reduce(
+  self : Ctx,
+  a : @tensor.Tensor,
+  op~ : @mpi.ReduceOp = @mpi.Sum,
+) -> @tensor.Tensor raise @tensor.Refused {
+  need_f32(a, "all_reduce")
+  self.apply(op=AllReduce(op), src=[a], ne=a.ne())
 }
 
 ///|
@@ -228,21 +365,22 @@ pub fn Ctx::rope(
   if pos.dtype() != @tensor.I32 {
     raise @tensor.Refused("rope reads positions from I32; \{pos.dtype()} given")
   }
-  let ne = a.ne()
-  if ne[0] % 2 != 0 {
+  let d0 = a.dim(0)
+  let d2 = a.dim(2)
+  if d0 % 2 != 0 {
     raise @tensor.Refused(
       "rope turns pairs of features; \{a.shape_text()} has an odd first dimension",
     )
   }
-  let n_dims = if rope.n_dims == 0 { ne[0] } else { rope.n_dims }
-  if n_dims % 2 != 0 || n_dims > ne[0] {
+  let n_dims = if rope.n_dims == 0 { d0 } else { rope.n_dims }
+  if n_dims % 2 != 0 || n_dims > d0 {
     raise @tensor.Refused(
       "rope turns \{n_dims} features of \{a.shape_text()}; it needs an even number, at most the first dimension",
     )
   }
-  if pos.n_elements() != ne[2] {
+  if pos.n_elements() != d2 {
     raise @tensor.Refused(
-      "rope has \{pos.n_elements()} positions for \{ne[2]} tokens",
+      "rope has \{pos.n_elements()} positions for \{d2} tokens",
     )
   }
   let cfg = {
@@ -256,7 +394,7 @@ pub fn Ctx::rope(
     beta_slow: rope.beta_slow,
     n_ctx_orig: rope.n_ctx_orig,
   }
-  self.apply(op=Rope(cfg), src=[a, pos], ne~)
+  self.apply(op=Rope(cfg), src=[a, pos], ne=a.ne())
 }
 
 ///|
@@ -339,22 +477,33 @@ pub fn Ctx::permute(
   a : @tensor.Tensor,
   axes~ : Array[Int32],
 ) -> @tensor.Tensor raise @tensor.Refused {
-  if axes.length() < 3 || axes.length() > 4 {
+  let rank = a.ndim()
+  let target_rank = if axes.length() >= rank &&
+    (axes.length() == 3 || axes.length() == 4) {
+    axes.length()
+  } else {
+    rank
+  }
+  if axes.length() != target_rank {
+    if rank <= 4 && axes.length() < 3 {
+      raise @tensor.Refused(
+        "permute takes three or four axes, \{axes.length()} given",
+      )
+    }
     raise @tensor.Refused(
-      "permute takes three or four axes, \{axes.length()} given",
+      "permute expected \{target_rank} axes, \{axes.length()} given",
     )
   }
-  let full = Array::make(4, 0)
-  for i in 0..<4 {
-    full[i] = i
-  }
+  let full = Array::make(target_rank, 0)
   for i, axis in axes {
-    if axis < 0 || axis > 3 {
-      raise @tensor.Refused("permute axes run from 0 to 3; \{axis} is not one")
+    if axis < 0 || axis >= target_rank {
+      raise @tensor.Refused(
+        "permute axes run from 0 to \{target_rank - 1}; \{axis} is not one",
+      )
     }
     full[i] = axis
   }
-  for i in 0..<4 {
+  for i in 0..<target_rank {
     for j in 0..<i {
       if full[i] == full[j] {
         raise @tensor.Refused(
@@ -363,13 +512,11 @@ pub fn Ctx::permute(
       }
     }
   }
-  let ne = a.ne()
-  self.apply(op=Permute(full), src=[a], ne=[
-    ne[full[0]],
-    ne[full[1]],
-    ne[full[2]],
-    ne[full[3]],
-  ])
+  let out_ne = Array::make(target_rank, 1)
+  for i in 0..<target_rank {
+    out_ne[i] = a.dim(full[i])
+  }
+  self.apply(op=Permute(full), src=[a], ne=out_ne)
 }
 
 ///|
@@ -378,8 +525,16 @@ pub fn Ctx::transpose(
   self : Ctx,
   a : @tensor.Tensor,
 ) -> @tensor.Tensor raise @tensor.Refused {
-  let ne = a.ne()
-  self.apply(op=Transpose, src=[a], ne=[ne[1], ne[0], ne[2], ne[3]])
+  let out_ne = if a.ndim() < 2 {
+    [a.dim(1), a.dim(0)]
+  } else {
+    let arr = a.ne()
+    let tmp = arr[0]
+    arr[0] = arr[1]
+    arr[1] = tmp
+    arr
+  }
+  self.apply(op=Transpose, src=[a], ne=out_ne)
 }
 
 ///|
@@ -427,11 +582,10 @@ pub fn Ctx::argmax(
   a : @tensor.Tensor,
 ) -> @tensor.Tensor raise @tensor.Refused {
   need_f32(a, "argmax")
-  let ne = a.ne()
-  if ne[2] != 1 || ne[3] != 1 {
+  if a.dim(2) != 1 || a.dim(3) != 1 || a.ndim() > 4 {
     raise @tensor.Refused("argmax reads a matrix; \{a.shape_text()} is not one")
   }
-  self.apply(op=ArgMax, src=[a], ne=[ne[1], 1, 1, 1])
+  self.apply(op=ArgMax, src=[a], ne=[a.dim(1)])
 }
 
 ///|

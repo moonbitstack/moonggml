@@ -4,6 +4,10 @@
 // The block layouts and the type codes are the ones the GGUF format defines:
 // https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonnum/fp",
   "moonbitstack/moongguf",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonvec",
 }

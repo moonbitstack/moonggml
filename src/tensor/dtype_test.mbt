@@ -16,6 +16,9 @@ test "every type has the code the format assigns" {
     "Q4_K": 12,
     "Q5_K": 13,
     "Q6_K": 14,
+    "Q8_K": 15,
+    "IQ4_NL": 20,
+    "IQ4_XS": 23,
     "I32": 26,
     "BF16": 30,
   }
@@ -54,6 +57,9 @@ test "a block is as large as the format says" {
     (@tensor.Q4_K, 256, 144),
     (@tensor.Q5_K, 256, 176),
     (@tensor.Q6_K, 256, 210),
+    (@tensor.Q8_K, 256, 292),
+    (@tensor.IQ4_NL, 32, 18),
+    (@tensor.IQ4_XS, 256, 136),
   ]
   for entry in cases {
     let (dtype, elements, bytes) = entry

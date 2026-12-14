@@ -1,0 +1,38 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+// WebGPU / Vulkan compute backend for moonggml backed by `moonwgpu` and
+// `moontile/wgpu`.
+import {
+  "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonggml/graph",
+  "moonbitstack/moonggml/backend",
+  "moonbitstack/moonggml/quant",
+  "moonbitstack/moontile",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/wgpu" @tile_wgpu,
+  "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/types",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
+}
+
+import {
+  "moonbitstack/moonggml/cpu",
+  "moonbitstack/moonggml/plan",
+  "moonbitstack/moonggml/sched",
+  "moonbitstack/moontile",
+  "moonbitstack/moontile/kernel",
+  "moonbitstack/moontile/wgpu" @tile_wgpu,
+  "moonbitstack/moonwgpu/hal/memory",
+} for "test"
+
+#cfg(target = "native")
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/moonwgpu/hal/vulkan",
+} for "test"
+
+options(
+  targets: { "wgpu_vulkan_test.mbt": [ "native" ] },
+)
