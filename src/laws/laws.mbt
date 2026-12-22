@@ -72,3 +72,40 @@ pub fn donate_alias_preserves_bytes(
 } {
   src_bytes == dst_bytes
 }
+
+///|
+/// Block-quantized row byte size is strictly positive and overflow-free when
+/// `ne0` is a positive multiple of `block_size` and `type_size` is bounded.
+pub fn quant_row_bytes_positive(
+  ne0 : Int32,
+  block_size : Int32,
+  type_size : Int32,
+) -> Int32 where {
+  proof_require: ne0 >= 1 &&
+  block_size >= 1 &&
+  block_size <= 256 &&
+  ne0 <= 1048576 &&
+  ne0 >= block_size &&
+  ne0 % block_size == 0 &&
+  type_size >= 1 &&
+  type_size <= 512,
+  proof_ensure: res => res >= type_size && res == ne0 / block_size * type_size,
+} {
+  ne0 / block_size * type_size
+}
+
+///|
+/// Paged KV block table addressing `(pos / block_size, pos % block_size)` is a
+/// conflict-free bijection back to logical token position `pos`.
+pub fn paged_kv_bijection(
+  pos : Int32,
+  block_size : Int32,
+) -> Int32 where {
+  proof_require: pos >= 0 &&
+  pos <= 1048576 &&
+  block_size >= 1 &&
+  block_size <= 4096,
+  proof_ensure: res => res == pos && pos % block_size < block_size,
+} {
+  pos / block_size * block_size + pos % block_size
+}

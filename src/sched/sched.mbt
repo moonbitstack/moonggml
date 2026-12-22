@@ -18,6 +18,8 @@ pub struct Sched {
   mut plan : @plan.Plan?
   placements : Array[Placement]
   owners : Array[Placement]
+  mut copy_count : Int32
+  mut copy_bytes : Int64
 }
 
 ///|
@@ -29,7 +31,34 @@ pub fn Sched::new(
   if backends.is_empty() {
     raise @tensor.Refused("a schedule needs at least one backend")
   }
-  { backends, planner, plan: None, placements: [], owners: [], }
+  {
+    backends,
+    planner,
+    plan: None,
+    placements: [],
+    owners: [],
+    copy_count: 0,
+    copy_bytes: 0L,
+  }
+}
+
+///|
+/// Number of cross-device tensor copies executed so far.
+pub fn Sched::copy_count(self : Sched) -> Int32 {
+  self.copy_count
+}
+
+///|
+/// Total bytes copied across devices so far.
+pub fn Sched::copy_bytes(self : Sched) -> Int64 {
+  self.copy_bytes
+}
+
+///|
+/// Resets cross-device copy counters to zero.
+pub fn Sched::reset_stats(self : Sched) -> Unit {
+  self.copy_count = 0
+  self.copy_bytes = 0L
 }
 
 ///|
@@ -226,6 +255,8 @@ fn Sched::bridge_slice_inputs(
         }
         target.alloc(src)
         target.upload(src, bytes)
+        self.copy_count = self.copy_count + 1
+        self.copy_bytes = self.copy_bytes + bytes.length().to_int64()
         self.set_owner(src, target)
       }
     }

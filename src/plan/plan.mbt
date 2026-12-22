@@ -135,6 +135,44 @@ pub fn Plan::verify_non_overlap(self : Plan) -> Bool {
 }
 
 ///|
+/// Execution and memory watermark report produced from a `Plan`.
+pub(all) struct ProfileReport {
+  slot_count : Int32
+  donated_count : Int32
+  total_slot_bytes : Int32
+  peak_bytes : Int32
+  arena_bytes : Int32
+  reuse_ratio : Double
+}
+
+///|
+/// Computes memory reuse ratio (`total_slot_bytes / arena_bytes`) and donation
+/// counts for this plan.
+pub fn Plan::profile_report(self : Plan) -> ProfileReport {
+  let mut donated = 0
+  for slot in self.slots {
+    if slot.aliased_from is Some(_) {
+      donated = donated + 1
+    }
+  }
+  let total = self.total_slot_bytes()
+  let denom = if self.arena_bytes > 0 { self.arena_bytes } else { 1 }
+  let ratio = if total == 0 {
+    1.0
+  } else {
+    total.to_double() / denom.to_double()
+  }
+  {
+    slot_count: self.slots.length(),
+    donated_count: donated,
+    total_slot_bytes: total,
+    peak_bytes: self.peak_bytes,
+    arena_bytes: self.arena_bytes,
+    reuse_ratio: ratio,
+  }
+}
+
+///|
 /// The whole of the plan as one line: buffers, bytes, peak.
 pub impl Show for Plan with fn output(self, logger) {
   logger.write_string(

@@ -10,6 +10,8 @@ import {
 // Values
 pub let cpu : Cpu
 
+pub fn flash_attn_paged(q~ : Array[Float], k_blocks~ : Array[Array[Float]], v_blocks~ : Array[Array[Float]], block_table~ : Array[Int32], block_size~ : Int32, n_tokens~ : Int32, head_dim~ : Int32, scale~ : Float, causal? : Bool, window? : Int32, alibi_slope? : Float, softcap? : Float) -> Array[Float] raise @tensor.Refused
+
 // Errors
 
 // Types and methods

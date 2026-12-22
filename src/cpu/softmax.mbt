@@ -60,3 +60,35 @@ fn weighted(
     None => v
   }
 }
+
+///|
+/// Backward adjoint of softmax: `dx_i = p_i * (dy_i - sum_j p_j * dy_j)`.
+fn run_softmax_back(node : @graph.Node) -> Unit raise @tensor.Refused {
+  let src = node.src()
+  let p = src[0].image()
+  let dy = src[1].image()
+  let dx = node.dst().image()
+  let p_off = src[0].byte_offset() / 4
+  let dy_off = src[1].byte_offset() / 4
+  let dx_off = node.dst().byte_offset() / 4
+  let n = node.dst().dim(0)
+  let rows = node.dst().n_elements() / n
+  for r in 0..<rows {
+    let base = r * n
+    let mut dot = 0.0
+    for i in 0..<n {
+      dot = dot +
+        @tensor.read_f32_at(p, p_off + base + i).to_double() *
+        @tensor.read_f32_at(dy, dy_off + base + i).to_double()
+    }
+    for i in 0..<n {
+      let pv = @tensor.read_f32_at(p, p_off + base + i).to_double()
+      let dyv = @tensor.read_f32_at(dy, dy_off + base + i).to_double()
+      @tensor.write_f32_at(
+        dx,
+        dx_off + base + i,
+        Float::from_double(pv * (dyv - dot)),
+      )
+    }
+  }
+}

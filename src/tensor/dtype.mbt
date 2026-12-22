@@ -174,3 +174,27 @@ pub fn Dtype::row_bytes(self : Dtype, n : Int32) -> Int32 raise Refused {
   }
   n / block * self.block_bytes()
 }
+
+///|
+/// The number a 16-bit IEEE float bit pattern stands for (delegated to `@fp.F16`).
+pub fn f16_to_f32(bits : Int32) -> Float {
+  @fp.F16::from_bits(bits.reinterpret_as_uint() & 0xFFFFU).to_f32()
+}
+
+///|
+/// The 16-bit IEEE float pattern nearest to `value`, ties to even (`@fp.F16`).
+pub fn f32_to_f16_bits(value : Float) -> Int32 {
+  @fp.F16::of_f32(value).to_bits().reinterpret_as_int()
+}
+
+///|
+/// The number a truncated 16-bit bfloat bit pattern stands for (`@fp.Bf16`).
+pub fn bf16_to_f32(bits : Int32) -> Float {
+  @fp.Bf16::from_bits(bits.reinterpret_as_uint() & 0xFFFFU).to_f32()
+}
+
+///|
+/// The truncated bfloat pattern nearest to `value`, ties to even (`@fp.Bf16`).
+pub fn f32_to_bf16_bits(value : Float) -> Int32 {
+  @fp.Bf16::of_f32(value).to_bits().reinterpret_as_int()
+}

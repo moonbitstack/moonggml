@@ -9,10 +9,17 @@ import {
 }
 
 // Values
+pub fn plan_buffer_chunks(Int64, max_binding_bytes? : Int64) -> Array[BufferChunk] raise @tensor.Refused
 
 // Errors
 
 // Types and methods
+pub(all) struct BufferChunk {
+  index : Int32
+  offset : Int64
+  len : Int64
+}
+
 pub struct Wgpu {
   device : @moonwgpu.Device
   adapter_name : String

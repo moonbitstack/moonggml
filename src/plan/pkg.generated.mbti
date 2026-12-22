@@ -62,11 +62,21 @@ pub fn Plan::arena_bytes(Self) -> Int32
 pub fn Plan::has_arena(Self) -> Bool
 pub fn Plan::new(slots~ : Array[Slot]) -> Self
 pub fn Plan::peak_bytes(Self) -> Int32
+pub fn Plan::profile_report(Self) -> ProfileReport
 pub fn Plan::slots(Self) -> Array[Slot]
 pub fn Plan::total_slot_bytes(Self) -> Int32
 pub fn Plan::verify_non_overlap(Self) -> Bool
 pub fn Plan::with_arena(slots~ : Array[Slot], arena_bytes~ : Int32) -> Self
 pub impl Show for Plan
+
+pub(all) struct ProfileReport {
+  slot_count : Int32
+  donated_count : Int32
+  total_slot_bytes : Int32
+  peak_bytes : Int32
+  arena_bytes : Int32
+  reuse_ratio : Double
+}
 
 pub struct RewritePass {
   iter_limit : Int32

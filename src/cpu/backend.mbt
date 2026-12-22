@@ -100,5 +100,24 @@ fn run_node(node : @graph.Node, vector : Bool) -> Unit raise @tensor.Refused {
     ArgMax => run_argmax(node)
     FusedTile(spec) => run_fused_tile(node, spec)
     AllReduce(_) => run_copy(node)
+    SetRows => run_set_rows(node)
+    MulMatId => run_mul_mat_id(node, vector)
+    Clamp(lo, hi) => run_clamp(node, lo, hi)
+    Where => run_where(node)
+    GroupNorm(groups, eps) => run_group_norm(node, groups, eps)
+    Rope2d(cfg) => run_rope_2d(node, cfg)
+    FlashAttn(scale, window) => run_flash_attn(node, scale, window)
+    SsmConv => run_ssm_conv(node)
+    SsmScan => run_ssm_scan(node)
+    Im2Col(kh, kw, stride, pad) => run_im2col(node, kh, kw, stride, pad)
+    Conv1d(stride, pad, groups) => run_conv_1d(node, stride, pad, groups)
+    Conv2d(stride, pad, dilation, groups) =>
+      run_conv_2d(node, stride, pad, dilation, groups)
+    Pool2d(kernel, stride, pad, is_max) =>
+      run_pool_2d(node, kernel, stride, pad, is_max)
+    RmsNormBack(eps) => run_rms_norm_back(node, eps)
+    SiluBack => run_silu_back(node)
+    SoftmaxBack => run_softmax_back(node)
+    CrossEntropyLoss => run_cross_entropy_loss(node)
   }
 }

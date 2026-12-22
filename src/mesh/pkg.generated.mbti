@@ -22,6 +22,7 @@ pub(all) enum CollectiveKind {
   AllReduce(@mpi.ReduceOp)
   AllGather(Int32)
   ReduceScatter(@mpi.ReduceOp, Int32)
+  AllToAll(Int32, Int32)
   Broadcast(Int32)
   NoOp
 }

@@ -130,3 +130,68 @@ fn correction_dim(cfg : @graph.Rope, turns : Float) -> Float {
   @math.lnf(inside) /
   (2.0F * @math.lnf(cfg.freq_base))
 }
+
+///|
+/// 2D rotary position embedding for vision tokens: rotates the first half of
+/// `n_dims` by `pos_h` and the second half by `pos_w`, reading `(pos_h, pos_w)`
+/// pairs from `positions`.
+fn run_rope_2d(
+  node : @graph.Node,
+  cfg : @graph.Rope,
+) -> Unit raise @tensor.Refused {
+  let src = node.src()
+  let a = src[0].image()
+  let positions = src[1].image()
+  let dst = node.dst()
+  let d = dst.image()
+  let a_off = src[0].byte_offset() / 4
+  let p_off = src[1].byte_offset() / 4
+  let d_off = dst.byte_offset() / 4
+  let n_embd = dst.dim(0)
+  let n_head = dst.dim(1)
+  let n_tok = dst.dim(2)
+  let batch = dst.dim(3)
+  let n_dims = if cfg.n_dims == 0 { n_embd } else { cfg.n_dims }
+  let half_dim = n_dims / 2
+  let qtr = half_dim / 2
+  let theta_scale = @math.powf(cfg.freq_base, -2.0F / Float::from_int(half_dim))
+  for i3 in 0..<batch {
+    for i2 in 0..<n_tok {
+      let pos_h = Float::from_int(
+        @tensor.read_i32_at(positions, p_off + i2 * 2),
+      )
+      let pos_w = Float::from_int(
+        @tensor.read_i32_at(positions, p_off + i2 * 2 + 1),
+      )
+      for i1 in 0..<n_head {
+        let base = ((i3 * n_tok + i2) * n_head + i1) * n_embd
+        for i in n_dims..<n_embd {
+          @tensor.write_f32_at(
+            d,
+            d_off + base + i,
+            @tensor.read_f32_at(a, a_off + base + i),
+          )
+        }
+        let mut theta_h = pos_h * cfg.freq_scale
+        let mut theta_w = pos_w * cfg.freq_scale
+        for k in 0..<qtr {
+          let ch = @math.cosf(theta_h) * cfg.attn_factor
+          let sh = @math.sinf(theta_h) * cfg.attn_factor
+          let x0 = @tensor.read_f32_at(a, a_off + base + k * 2)
+          let x1 = @tensor.read_f32_at(a, a_off + base + k * 2 + 1)
+          @tensor.write_f32_at(d, d_off + base + k * 2, x0 * ch - x1 * sh)
+          @tensor.write_f32_at(d, d_off + base + k * 2 + 1, x0 * sh + x1 * ch)
+          let cw = @math.cosf(theta_w) * cfg.attn_factor
+          let sw = @math.sinf(theta_w) * cfg.attn_factor
+          let w_base = base + half_dim
+          let y0 = @tensor.read_f32_at(a, a_off + w_base + k * 2)
+          let y1 = @tensor.read_f32_at(a, a_off + w_base + k * 2 + 1)
+          @tensor.write_f32_at(d, d_off + w_base + k * 2, y0 * cw - y1 * sw)
+          @tensor.write_f32_at(d, d_off + w_base + k * 2 + 1, y0 * sw + y1 * cw)
+          theta_h = theta_h * theta_scale
+          theta_w = theta_w * theta_scale
+        }
+      }
+    }
+  }
+}

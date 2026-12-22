@@ -114,6 +114,23 @@ pub(all) enum Op {
   ArgMax
   FusedTile(@kernel.KernelSpec)
   AllReduce(@mpi.ReduceOp)
+  SetRows
+  MulMatId
+  Clamp(Float, Float)
+  Where
+  GroupNorm(Int32, Float)
+  Rope2d(Rope)
+  FlashAttn(Float, Int32)
+  SsmConv
+  SsmScan
+  Im2Col(Int32, Int32, Int32, Int32)
+  Conv1d(Int32, Int32, Int32)
+  Conv2d(Int32, Int32, Int32, Int32)
+  Pool2d(Int32, Int32, Int32, Bool)
+  RmsNormBack(Float)
+  SiluBack
+  SoftmaxBack
+  CrossEntropyLoss
 }
 
 ///|
@@ -150,6 +167,23 @@ pub fn Op::name(self : Op) -> String {
     ArgMax => "argmax"
     FusedTile(spec) => "fused_tile(\{spec.name})"
     AllReduce(_) => "all_reduce"
+    SetRows => "set_rows"
+    MulMatId => "mul_mat_id"
+    Clamp(_, _) => "clamp"
+    Where => "where"
+    GroupNorm(_, _) => "group_norm"
+    Rope2d(_) => "rope_2d"
+    FlashAttn(_, _) => "flash_attn"
+    SsmConv => "ssm_conv"
+    SsmScan => "ssm_scan"
+    Im2Col(_, _, _, _) => "im2col"
+    Conv1d(_, _, _) => "conv_1d"
+    Conv2d(_, _, _, _) => "conv_2d"
+    Pool2d(_, _, _, _) => "pool_2d"
+    RmsNormBack(_) => "rms_norm_back"
+    SiluBack => "silu_back"
+    SoftmaxBack => "softmax_back"
+    CrossEntropyLoss => "cross_entropy_loss"
   }
 }
 

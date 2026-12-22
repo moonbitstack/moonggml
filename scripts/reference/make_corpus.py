@@ -4,7 +4,7 @@
 
 The reference program (reference.c) prints every operation it computes as bit
 patterns, so no value is rounded on the way here. This script writes those
-patterns into src/internal/corpus/corpus_data.mbt as plain integers; the test
+patterns into src/internal/corpus/data.mbt as plain integers; the test
 next to it replays each case through this library and compares.
 
 Usage:
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-TARGET = ROOT / "src" / "internal" / "corpus" / "corpus_data.mbt"
+TARGET = ROOT / "src" / "internal" / "corpus" / "data.mbt"
 HERE = Path(__file__).resolve().parent
 
 KINDS = {

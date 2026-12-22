@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "docs" / "api.template.html"
 OUT = ROOT / "docs" / "api.html"
 INDEX = ROOT / "docs" / "index.html"
-CORPUS = ROOT / "src" / "internal" / "corpus" / "corpus_data.mbt"
+CORPUS = ROOT / "src" / "internal" / "corpus" / "data.mbt"
 
 DECL_SRC = re.compile(
     r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"

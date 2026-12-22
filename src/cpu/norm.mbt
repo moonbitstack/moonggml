@@ -68,3 +68,84 @@ fn run_norm(
     }
   }
 }
+
+///|
+/// Group normalization across `groups` channel slices of `a[w, c, n]`.
+fn run_group_norm(
+  node : @graph.Node,
+  groups : Int32,
+  eps : Float,
+) -> Unit raise @tensor.Refused {
+  let src = node.src()[0]
+  let dst = node.dst()
+  let a = src.image()
+  let d = dst.image()
+  let a_off = src.byte_offset() / 4
+  let d_off = dst.byte_offset() / 4
+  let w = dst.dim(0)
+  let c = dst.dim(1)
+  let n = dst.n_elements() / (w * c)
+  let c_per_g = c / groups
+  let group_elems = w * c_per_g
+  for batch in 0..<n {
+    for g in 0..<groups {
+      let base = (batch * groups + g) * group_elems
+      let mut sum = 0.0
+      for i in 0..<group_elems {
+        sum = sum + @tensor.read_f32_at(a, a_off + base + i).to_double()
+      }
+      let mean = sum / group_elems.to_double()
+      let mut var_acc = 0.0
+      for i in 0..<group_elems {
+        let diff = @tensor.read_f32_at(a, a_off + base + i).to_double() - mean
+        var_acc = var_acc + diff * diff
+      }
+      let inv = 1.0 /
+        (var_acc / group_elems.to_double() + eps.to_double()).sqrt()
+      for i in 0..<group_elems {
+        let v = (@tensor.read_f32_at(a, a_off + base + i).to_double() - mean) *
+          inv
+        @tensor.write_f32_at(d, d_off + base + i, Float::from_double(v))
+      }
+    }
+  }
+}
+
+///|
+/// Backward adjoint of `rms_norm`: given `x` and `grad_out`, writes `grad_x`.
+fn run_rms_norm_back(
+  node : @graph.Node,
+  eps : Float,
+) -> Unit raise @tensor.Refused {
+  let src = node.src()
+  let x = src[0].image()
+  let dy = src[1].image()
+  let dx = node.dst().image()
+  let x_off = src[0].byte_offset() / 4
+  let dy_off = src[1].byte_offset() / 4
+  let dx_off = node.dst().byte_offset() / 4
+  let n = node.dst().dim(0)
+  let rows = node.dst().n_elements() / n
+  for r in 0..<rows {
+    let base = r * n
+    let mut sq = 0.0
+    let mut xdy = 0.0
+    for i in 0..<n {
+      let xv = @tensor.read_f32_at(x, x_off + base + i).to_double()
+      let dyv = @tensor.read_f32_at(dy, dy_off + base + i).to_double()
+      sq = sq + xv * xv
+      xdy = xdy + xv * dyv
+    }
+    let inv_r = 1.0 / (sq / n.to_double() + eps.to_double()).sqrt()
+    let c = inv_r * inv_r * inv_r / n.to_double() * xdy
+    for i in 0..<n {
+      let xv = @tensor.read_f32_at(x, x_off + base + i).to_double()
+      let dyv = @tensor.read_f32_at(dy, dy_off + base + i).to_double()
+      @tensor.write_f32_at(
+        dx,
+        dx_off + base + i,
+        Float::from_double(dyv * inv_r - xv * c),
+      )
+    }
+  }
+}

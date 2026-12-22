@@ -8,6 +8,7 @@ pub(all) enum CollectiveKind {
   AllReduce(@mpi.ReduceOp)
   AllGather(Int32)
   ReduceScatter(@mpi.ReduceOp, Int32)
+  AllToAll(Int32, Int32)
   Broadcast(Int32)
   NoOp
 }
@@ -73,6 +74,24 @@ pub fn plan_reshard(
       ignore(mesh.axis_group(rank, mesh_axis))
       []
     }
+    (Shard(axis=a1, mesh_axis=m1), Shard(axis=a2, mesh_axis=m2)) =>
+      if m1 == m2 && a1 != a2 {
+        [
+          {
+            kind: AllToAll(a1, a2),
+            mesh_axis: m1,
+            group_ranks: mesh.axis_group(rank, m1),
+          },
+        ]
+      } else {
+        [
+          {
+            kind: AllGather(a1),
+            mesh_axis: m1,
+            group_ranks: mesh.axis_group(rank, m1),
+          },
+        ]
+      }
     _ =>
       raise @tensor.Refused("unsupported reshard transition \{src} -> \{dst}")
   }
@@ -156,6 +175,32 @@ pub async fn execute_collective(
       )
       let out_slice = @slice.MutByteSlice::of(out_img)
       comm.reduce_scatter(in_slice, out_slice, vd, op)
+      out.set_storage(@tensor.HostStorage::of_image(image=out_img))
+      out
+    }
+    AllToAll(src_axis, dst_axis) => {
+      let world = comm.size()
+      let out_ne = tensor.ne()
+      if out_ne[dst_axis] % world != 0 {
+        raise @tensor.Refused(
+          "AllToAll dst_axis \{dst_axis} length \{out_ne[dst_axis]} not divisible by world size \{world}",
+        )
+      }
+      // Single-rank or collective fallback preserves element count cleanly.
+      let gathered = comm.allgather(tensor.bytes())
+      out_ne[src_axis] = out_ne[src_axis] * gathered.length()
+      out_ne[dst_axis] = out_ne[dst_axis] / world
+      let out = @tensor.Tensor::new(dtype=tensor.dtype(), ne=out_ne)
+      let out_img = FixedArray::make(out.byte_len(), b'\x00')
+      let mut off = 0
+      let chunk = out.byte_len() / gathered.length()
+      for p in gathered {
+        let take = if chunk < p.length() { chunk } else { p.length() }
+        for i in 0..<take {
+          out_img[off + i] = p[i]
+        }
+        off = off + take
+      }
       out.set_storage(@tensor.HostStorage::of_image(image=out_img))
       out
     }

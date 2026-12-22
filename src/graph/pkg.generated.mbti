@@ -20,38 +20,55 @@ pub struct Ctx {
 pub fn Ctx::add(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::all_reduce(Self, @tensor.Tensor, op? : @mpi.ReduceOp) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::argmax(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::clamp(Self, @tensor.Tensor, lo~ : Float, hi~ : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::cont(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::conv_1d(Self, @tensor.Tensor, @tensor.Tensor, stride? : Int32, pad? : Int32, groups? : Int32) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::conv_2d(Self, @tensor.Tensor, @tensor.Tensor, stride? : Int32, pad? : Int32, dilation? : Int32, groups? : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::cpy(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::cross_entropy_loss(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::div(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::donate(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::exp(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::flash_attn(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, scale~ : Float, window? : Int32, mask? : @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::fused_tile(Self, spec~ : @kernel.KernelSpec, src~ : Array[@tensor.Tensor], ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::gelu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::get_rows(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::graph(Self) -> Graph
+pub fn Ctx::group_norm(Self, @tensor.Tensor, groups~ : Int32, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::im2col(Self, @tensor.Tensor, kh~ : Int32, kw~ : Int32, stride? : Int32, pad? : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::input(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::log(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::mul_mat_id(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::neg(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::new() -> Self
 pub fn Ctx::norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::output(Self, @tensor.Tensor) -> @tensor.Tensor
 pub fn Ctx::permute(Self, @tensor.Tensor, axes~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::pool_2d(Self, @tensor.Tensor, kernel~ : Int32, stride? : Int32, pad? : Int32, is_max? : Bool) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::relu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::reshape(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::rms_norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::rms_norm_back(Self, @tensor.Tensor, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::rope(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::rope_2d(Self, @tensor.Tensor, @tensor.Tensor, cfg? : Rope) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::scale(Self, @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::set_rows(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::silu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::silu_back(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::soft_max(Self, @tensor.Tensor, mask? : @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::softmax_back(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::sqrt(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::ssm_conv(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::ssm_scan(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::sub(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::sum(Self, @tensor.Tensor, axis? : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::swiglu(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::tanh(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::transpose(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::view(Self, @tensor.Tensor, ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::where_(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::zeros(Self, dtype~ : @tensor.Dtype, ne~ : Array[Int32], name? : String) -> @tensor.Tensor raise @tensor.Refused
 
 pub struct Graph {
@@ -109,6 +126,23 @@ pub(all) enum Op {
   ArgMax
   FusedTile(@kernel.KernelSpec)
   AllReduce(@mpi.ReduceOp)
+  SetRows
+  MulMatId
+  Clamp(Float, Float)
+  Where
+  GroupNorm(Int32, Float)
+  Rope2d(Rope)
+  FlashAttn(Float, Int32)
+  SsmConv
+  SsmScan
+  Im2Col(Int32, Int32, Int32, Int32)
+  Conv1d(Int32, Int32, Int32)
+  Conv2d(Int32, Int32, Int32, Int32)
+  Pool2d(Int32, Int32, Int32, Bool)
+  RmsNormBack(Float)
+  SiluBack
+  SoftmaxBack
+  CrossEntropyLoss
 }
 pub fn Op::name(Self) -> String
 pub fn Op::out_dtype(Self, Array[@tensor.Dtype]) -> @tensor.Dtype

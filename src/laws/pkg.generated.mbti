@@ -8,6 +8,10 @@ pub fn arena_disjoint_when_live_overlap(Int32, Int32, Int32, Int32) -> Bool
 
 pub fn donate_alias_preserves_bytes(Int32, Int32) -> Bool
 
+pub fn paged_kv_bijection(Int32, Int32) -> Int32
+
+pub fn quant_row_bytes_positive(Int32, Int32, Int32) -> Int32
+
 pub fn shard_partition_exact(Int32, Int32) -> Int32
 
 // Errors
