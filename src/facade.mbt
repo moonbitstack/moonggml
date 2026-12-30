@@ -25,6 +25,7 @@ pub using @graph {
   type Op,
   type Rope,
   type RopeMode,
+  type Captured,
 }
 
 ///|
@@ -40,6 +41,7 @@ pub using @plan {
   type Passes,
   type RewritePass,
   type FusePass,
+  type PlanConfig,
 }
 
 ///|
@@ -56,12 +58,12 @@ pub using @mesh {
 pub using @backend {trait Backend, type Slice}
 
 ///|
-/// The schedule that ties them together.
-pub using @sched {type Sched}
+/// The schedule and pre-compiled replay handle that tie them together.
+pub using @sched {type Sched, type ExecutableGraph}
 
 ///|
 /// Built-in CPU and WebGPU/Vulkan backends.
-pub using @cpu {type Cpu}
+pub using @cpu {type Cpu, type CpuConfig}
 
 ///|
-pub using @wgpu {type Wgpu, type WgpuStorage}
+pub using @wgpu {type Wgpu, type WgpuStorage, type WgpuConfig, type SlabPool}

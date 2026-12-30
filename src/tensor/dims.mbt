@@ -43,6 +43,7 @@ pub fn Dims::rank(self : Dims) -> Int32 {
 }
 
 ///|
+#alias("_[_]")
 pub fn Dims::get(self : Dims, axis : Int32) -> Int32 {
   self.get_or(axis, 1)
 }

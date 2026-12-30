@@ -151,10 +151,10 @@ kernel.
 Every block format can be read:
 
 ```mbt
-// Two blocks of Q4_0: a half-precision scale and sixteen bytes of nibbles each.
+// Two blocks of Q4_0: a half-precision scale (0x3C00 = 1.0 LE) and sixteen bytes of nibbles each.
 let image = FixedArray::make(36, b'\x00')
-@tensor.write_u16_le(image, 0, 0x3C00)
-@tensor.write_u16_le(image, 18, 0x3C00)
+@tensor.write_u8(image, 1, 0x3C)
+@tensor.write_u8(image, 19, 0x3C)
 let values = @quant.dequantize_row(dtype = @tensor.Q4_0, image = image, n = 64)
 assert_eq(values.length(), 64)
 ```

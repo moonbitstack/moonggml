@@ -13,6 +13,14 @@
 fn run_mul_mat(node : @graph.Node, vector : Bool) -> Unit raise @tensor.Refused {
   let src = node.src()
   let a = src[0]
+  if a.dtype() == @tensor.TQ2_0 {
+    run_mul_mat_ternary(node, true)
+    return
+  }
+  if a.dtype() == @tensor.TQ1_0 {
+    run_mul_mat_ternary(node, false)
+    return
+  }
   let b = src[1]
   let dst = node.dst()
   let k = a.dim(0)

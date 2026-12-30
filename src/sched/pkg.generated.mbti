@@ -13,6 +13,20 @@ import {
 // Errors
 
 // Types and methods
+pub struct ExecutableGraph {
+  graph : @graph.Graph
+  sched : Sched
+  plan : @plan.Plan
+  slices : Array[@backend.Slice]
+  mut step_count : Int64
+}
+pub fn ExecutableGraph::compile(sched~ : Sched, graph~ : @graph.Graph) -> Self raise @tensor.Refused
+pub fn ExecutableGraph::graph(Self) -> @graph.Graph
+pub fn ExecutableGraph::plan(Self) -> @plan.Plan
+pub fn ExecutableGraph::slices(Self) -> Array[@backend.Slice]
+pub fn ExecutableGraph::step(Self) -> Unit raise @tensor.Refused
+pub fn ExecutableGraph::step_count(Self) -> Int64
+
 type Placement
 
 pub struct Sched {

@@ -21,8 +21,8 @@ fn dequantize_q2_k(
 ) -> Unit {
   for block in 0..<(n / QK_K) {
     let at = offset + block * 84
-    let d = @tensor.read_f16(image, at + 80)
-    let min = @tensor.read_f16(image, at + 82)
+    let d = read_f16(image, at + 80)
+    let min = read_f16(image, at + 82)
     let mut sidx = 0
     let mut q = 0
     for half in 0..<2 {
@@ -66,10 +66,10 @@ fn dequantize_q3_k(
   let kmask2 = 0x0F0F0F0FU
   for block in 0..<(n / QK_K) {
     let at = offset + block * 110
-    let d_all = @tensor.read_f16(image, at + 108)
-    let b0 = @tensor.read_u32_le(image, at + 96)
-    let b1 = @tensor.read_u32_le(image, at + 100)
-    let b2 = @tensor.read_u32_le(image, at + 104)
+    let d_all = read_f16(image, at + 108)
+    let b0 = read_u32_le(image, at + 96)
+    let b1 = read_u32_le(image, at + 100)
+    let b2 = read_u32_le(image, at + 104)
     let aux = [
       (b0 & kmask2) | (((b2 >> 0) & kmask1) << 4),
       (b1 & kmask2) | (((b2 >> 2) & kmask1) << 4),
@@ -117,8 +117,8 @@ fn dequantize_q4_k(
 ) -> Unit {
   for block in 0..<(n / QK_K) {
     let at = offset + block * 144
-    let d = @tensor.read_f16(image, at)
-    let min = @tensor.read_f16(image, at + 2)
+    let d = read_f16(image, at)
+    let min = read_f16(image, at + 2)
     let mut sidx = 0
     let mut q = 0
     for j in 0..<4 {
@@ -151,8 +151,8 @@ fn dequantize_q5_k(
 ) -> Unit {
   for block in 0..<(n / QK_K) {
     let at = offset + block * 176
-    let d = @tensor.read_f16(image, at)
-    let min = @tensor.read_f16(image, at + 2)
+    let d = read_f16(image, at)
+    let min = read_f16(image, at + 2)
     let mut sidx = 0
     let mut q = 0
     let mut u1 = 1
@@ -195,7 +195,7 @@ fn dequantize_q6_k(
 ) -> Unit {
   for block in 0..<(n / QK_K) {
     let at = offset + block * 210
-    let d = @tensor.read_f16(image, at + 208)
+    let d = read_f16(image, at + 208)
     for half in 0..<2 {
       let base = dst_index + block * QK_K + half * 128
       let ql = at + half * 64

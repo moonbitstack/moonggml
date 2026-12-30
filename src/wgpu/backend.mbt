@@ -265,13 +265,13 @@ pub impl @backend.Backend for Wgpu with fn compute(self, graph, slice) {
       | @graph.Relu
       | @graph.Scale(_) => {
         let eop = match node.op() {
-          @graph.Add => @kernel.Add
+          @graph.Add => @kernel.ElemOp::Add
           @graph.Sub => @kernel.Sub
           @graph.Mul => @kernel.Mul
           @graph.Div => @kernel.Div
           @graph.Relu => @kernel.Relu
           @graph.Scale(s) => @kernel.Scale(s.to_double())
-          _ => @kernel.Add
+          _ => @kernel.ElemOp::Add
         }
         let inputs : Array[Array[Double]] = []
         for s in src {

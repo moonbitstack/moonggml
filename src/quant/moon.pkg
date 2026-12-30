@@ -9,4 +9,12 @@
 // https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
 import {
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonnum/fp",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
 }
+
+import {
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
+} for "test"

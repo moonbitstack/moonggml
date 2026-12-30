@@ -16,6 +16,7 @@ import {
   "moonbitstack/moonggml/graph",
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/quant",
+  "moonbitstack/moonknob",
   "moonbitstack/moontile/cpu" @tile_cpu,
   "moonbitstack/moontile/kernel",
   "moonbitlang/core/simd",
@@ -24,6 +25,7 @@ import {
 
 import {
   "moonbitstack/moonggml/sched",
+  "moonbitstack/moonnum/fp",
 } for "test"
 
 options(

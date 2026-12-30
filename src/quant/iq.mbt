@@ -27,7 +27,7 @@ fn dequantize_q8_k(
     let d_exact = if at % 4 == 0 {
       d
     } else {
-      let bits = @tensor.read_u32_le(image, at).reinterpret_as_int()
+      let bits = read_u32_le(image, at).reinterpret_as_int()
       Float::reinterpret_from_int(bits)
     }
     let base = dst_index + block * QK_K
@@ -58,11 +58,7 @@ fn quantize_q8_k(
     let d = amax / 127.0F
     let id = if d == 0.0F { 0.0F } else { 1.0F / d }
     let at = offset + block * 292
-    @tensor.write_u32_le(
-      image,
-      at,
-      d.reinterpret_as_int().reinterpret_as_uint(),
-    )
+    write_u32_le(image, at, d.reinterpret_as_int().reinterpret_as_uint())
     for g in 0..<16 {
       let mut bsum = 0
       for l in 0..<16 {
@@ -72,7 +68,7 @@ fn quantize_q8_k(
         @tensor.write_u8(image, at + 4 + idx, clamped & 0xFF)
         bsum = bsum + clamped
       }
-      @tensor.write_u16_le(image, at + 260 + g * 2, bsum & 0xFFFF)
+      write_u16_le(image, at + 260 + g * 2, bsum & 0xFFFF)
     }
   }
 }
@@ -88,7 +84,7 @@ fn dequantize_iq4_nl(
 ) -> Unit {
   for block in 0..<(n / QK_IQ4_NL) {
     let at = offset + block * 18
-    let d = @tensor.read_f16(image, at)
+    let d = read_f16(image, at)
     let base = dst_index + block * QK_IQ4_NL
     for j in 0..<16 {
       let byte = @tensor.read_u8(image, at + 2 + j)
@@ -109,8 +105,8 @@ fn dequantize_iq4_xs(
 ) -> Unit {
   for block in 0..<(n / QK_K) {
     let at = offset + block * 136
-    let d = @tensor.read_f16(image, at)
-    let scales_h = @tensor.read_u16_le(image, at + 2)
+    let d = read_f16(image, at)
+    let scales_h = read_u16_le(image, at + 2)
     let base = dst_index + block * QK_K
     for ib in 0..<8 {
       let sl = @tensor.read_u8(image, at + 4 + ib / 2)
@@ -199,7 +195,7 @@ fn quantize_q4_0_imatrix(
       }
     }
     let at = offset + blk * 18
-    @tensor.write_u16_le(image, at, @tensor.f32_to_f16_bits(best_d))
+    write_u16_le(image, at, f32_to_f16_bits(best_d))
     let id = if best_d == 0.0F { 0.0F } else { 1.0F / best_d }
     for j in 0..<16 {
       let q0 = round_half_away(values[base + j] * id)
@@ -251,7 +247,7 @@ fn quantize_q8_0_imatrix(
       }
     }
     let at = offset + blk * 34
-    @tensor.write_u16_le(image, at, @tensor.f32_to_f16_bits(best_d))
+    write_u16_le(image, at, f32_to_f16_bits(best_d))
     let id = if best_d == 0.0F { 0.0F } else { 1.0F / best_d }
     for j in 0..<QK {
       let q = round_half_away(values[base + j] * id)

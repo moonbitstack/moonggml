@@ -16,7 +16,7 @@ fn dequantize_q4_0(
 ) -> Unit {
   for block in 0..<(n / 32) {
     let at = offset + block * 18
-    let d = @tensor.read_f16(image, at)
+    let d = read_f16(image, at)
     for j in 0..<16 {
       let byte = @tensor.read_u8(image, at + 2 + j)
       dst[dst_index + block * 32 + j] = Float::from_int((byte & 0x0F) - 8) * d
@@ -37,8 +37,8 @@ fn dequantize_q4_1(
 ) -> Unit {
   for block in 0..<(n / 32) {
     let at = offset + block * 20
-    let d = @tensor.read_f16(image, at)
-    let m = @tensor.read_f16(image, at + 2)
+    let d = read_f16(image, at)
+    let m = read_f16(image, at + 2)
     for j in 0..<16 {
       let byte = @tensor.read_u8(image, at + 4 + j)
       dst[dst_index + block * 32 + j] = Float::from_int(byte & 0x0F) * d + m
@@ -59,8 +59,8 @@ fn dequantize_q5_0(
 ) -> Unit {
   for block in 0..<(n / 32) {
     let at = offset + block * 22
-    let d = @tensor.read_f16(image, at)
-    let high = @tensor.read_u32_le(image, at + 2)
+    let d = read_f16(image, at)
+    let high = read_u32_le(image, at + 2)
     for j in 0..<16 {
       let byte = @tensor.read_u8(image, at + 6 + j)
       let xh_0 = (high >> j << 4) & 0x10U
@@ -87,9 +87,9 @@ fn dequantize_q5_1(
 ) -> Unit {
   for block in 0..<(n / 32) {
     let at = offset + block * 24
-    let d = @tensor.read_f16(image, at)
-    let m = @tensor.read_f16(image, at + 2)
-    let high = @tensor.read_u32_le(image, at + 4)
+    let d = read_f16(image, at)
+    let m = read_f16(image, at + 2)
+    let high = read_u32_le(image, at + 4)
     for j in 0..<16 {
       let byte = @tensor.read_u8(image, at + 8 + j)
       let xh_0 = (high >> j << 4) & 0x10U
@@ -113,7 +113,7 @@ fn dequantize_q8_0(
 ) -> Unit {
   for block in 0..<(n / 32) {
     let at = offset + block * 34
-    let d = @tensor.read_f16(image, at)
+    let d = read_f16(image, at)
     for j in 0..<32 {
       dst[dst_index + block * 32 + j] = Float::from_int(
           @tensor.read_i8(image, at + 2 + j),
@@ -148,7 +148,7 @@ fn quantize_q4_0(
     let d = max / -8.0F
     let id = if d == 0.0F { 0.0F } else { 1.0F / d }
     let at = offset + block * 18
-    @tensor.write_u16_le(image, at, @tensor.f32_to_f16_bits(d))
+    write_u16_le(image, at, f32_to_f16_bits(d))
     for j in 0..<16 {
       let x0 = values[base + j] * id + 8.5F
       let x1 = values[base + j + 16] * id + 8.5F
@@ -180,7 +180,7 @@ fn quantize_q8_0(
     let d = amax / 127.0F
     let id = if d == 0.0F { 0.0F } else { 1.0F / d }
     let at = offset + block * 34
-    @tensor.write_u16_le(image, at, @tensor.f32_to_f16_bits(d))
+    write_u16_le(image, at, f32_to_f16_bits(d))
     for j in 0..<32 {
       let xi = round_half_away(values[base + j] * id)
       @tensor.write_u8(image, at + 2 + j, xi & 0xFF)

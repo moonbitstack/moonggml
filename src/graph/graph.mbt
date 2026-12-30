@@ -68,6 +68,7 @@ pub fn Graph::len(self : Graph) -> Int32 {
 
 ///|
 /// The step at `index`.
+#alias("_[_]")
 pub fn Graph::node(self : Graph, index : Int32) -> Node raise @tensor.Refused {
   if index < 0 || index >= self.nodes.length() {
     raise @tensor.Refused(
@@ -75,6 +76,12 @@ pub fn Graph::node(self : Graph, index : Int32) -> Node raise @tensor.Refused {
     )
   }
   self.nodes[index]
+}
+
+///|
+/// Iterates over all nodes in topological build order.
+pub fn Graph::iter(self : Graph) -> Iter[Node] {
+  self.nodes.iter()
 }
 
 ///|

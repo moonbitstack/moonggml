@@ -4,39 +4,23 @@ package "moonbitstack/moonggml/tensor"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moongguf",
+  "moonbitstack/moonvar/slice",
   "moonbitstack/moonvec",
+  "moonbitstack/moonward",
 }
 
 // Values
-pub fn bf16_to_f32(Int32) -> Float
-
-pub fn f16_to_f32(Int32) -> Float
-
-pub fn f32_to_bf16_bits(Float) -> Int32
-
-pub fn f32_to_f16_bits(Float) -> Int32
-
-pub fn read_f16(FixedArray[Byte], Int32) -> Float
-
 pub fn read_f32_at(FixedArray[Byte], Int32) -> Float
 
 pub fn read_i32_at(FixedArray[Byte], Int32) -> Int32
 
 pub fn read_i8(FixedArray[Byte], Int32) -> Int32
 
-pub fn read_u16_le(FixedArray[Byte], Int32) -> Int32
-
-pub fn read_u32_le(FixedArray[Byte], Int32) -> UInt32
-
 pub fn read_u8(FixedArray[Byte], Int32) -> Int32
 
 pub fn write_f32_at(FixedArray[Byte], Int32, Float) -> Unit
 
 pub fn write_i32_at(FixedArray[Byte], Int32, Int32) -> Unit
-
-pub fn write_u16_le(FixedArray[Byte], Int32, Int32) -> Unit
-
-pub fn write_u32_le(FixedArray[Byte], Int32, UInt32) -> Unit
 
 pub fn write_u8(FixedArray[Byte], Int32, Int32) -> Unit
 
@@ -46,18 +30,21 @@ pub(all) suberror Broken {
   Broken(String)
 }
 pub impl Show for Broken
+pub impl @moonward.ErrorClassified for Broken
 
 #derive(@debug.Debug)
 pub(all) suberror Exceeded {
   Exceeded(limit~ : Int32, got~ : Int32, what~ : String)
 }
 pub impl Show for Exceeded
+pub impl @moonward.ErrorClassified for Exceeded
 
 #derive(@debug.Debug)
 pub(all) suberror Refused {
   Refused(String)
 }
 pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -79,6 +66,7 @@ pub struct Dims {
   d5 : Int32
   extra : Array[Int32]?
 }
+#alias("_[_]")
 pub fn Dims::get(Self, Int32) -> Int32
 pub fn Dims::get_or(Self, Int32, Int32) -> Int32
 pub fn Dims::of(Array[Int32]) -> Self
@@ -96,16 +84,41 @@ pub(all) enum Dtype {
   Q5_0
   Q5_1
   Q8_0
+  Q8_1
   Q2_K
   Q3_K
   Q4_K
   Q5_K
   Q6_K
   Q8_K
+  IQ2_XXS
+  IQ2_XS
+  IQ3_XXS
+  IQ1_S
   IQ4_NL
+  IQ3_S
+  IQ2_S
   IQ4_XS
+  I8
+  I16
   I32
+  I64
+  F64
+  IQ1_M
   BF16
+  TQ1_0
+  TQ2_0
+  MXFP4
+  NVFP4
+  Q1_0
+  Q2_0
+  F8_E4M3
+  F8_E5M2
+  MXFP6_E2M3
+  MXFP6_E3M2
+  MXFP8_E4M3
+  MXFP8_E5M2
+  UE8M0
 }
 pub fn Dtype::block_bytes(Self) -> Int32
 pub fn Dtype::block_size(Self) -> Int32
@@ -115,6 +128,7 @@ pub fn Dtype::is_float(Self) -> Bool
 pub fn Dtype::is_quantized(Self) -> Bool
 pub fn Dtype::of(Int32) -> Self raise Refused
 pub fn Dtype::row_bytes(Self, Int32) -> Int32 raise Refused
+pub fn Dtype::storage_bytes(Self, Int64) -> Int64
 pub fn Dtype::to_gguf(Self) -> @moongguf.GgmlType
 pub impl Show for Dtype
 
@@ -126,6 +140,7 @@ pub fn HostStorage::image(Self) -> FixedArray[Byte]
 pub fn HostStorage::new(byte_len~ : Int32) -> Self
 pub fn HostStorage::of_bytes(bytes~ : Bytes) -> Self
 pub fn HostStorage::of_image(image~ : FixedArray[Byte]) -> Self
+pub fn HostStorage::slice(Self) -> @slice.MutByteSlice
 pub impl Storage for HostStorage
 
 pub struct Tensor {
@@ -140,6 +155,7 @@ pub struct Tensor {
 pub fn Tensor::aliases(Self, Self) -> Bool
 pub fn Tensor::broadcast_view(Self, ne~ : Array[Int32], name? : String) -> Self raise Refused
 pub fn Tensor::byte_len(Self) -> Int32
+pub fn Tensor::byte_len_i64(Self) -> Int64
 pub fn Tensor::byte_offset(Self) -> Int32
 pub fn Tensor::bytes(Self) -> Bytes raise Refused
 pub fn Tensor::clear_storage(Self) -> Unit

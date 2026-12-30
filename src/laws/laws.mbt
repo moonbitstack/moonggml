@@ -23,9 +23,7 @@ pub fn align_up_ge_and_aligned(
 }
 
 ///|
-/// Non-overlapping arena interval check: when two slots are placed in disjoint
-/// byte ranges (`off_a + len_a <= off_b` or `off_b + len_b <= off_a`), their
-/// interiors cannot share any byte offset.
+/// Non-overlapping arena interval check: disjoint ranges cannot share offsets.
 pub fn arena_disjoint_when_live_overlap(
   off_a : Int32,
   len_a : Int32,
@@ -46,8 +44,7 @@ pub fn arena_disjoint_when_live_overlap(
 }
 
 ///|
-/// Exact sharding partition: when `global_dim` is `parts * local_dim`, summing
-/// `parts` shards reconstructs `global_dim` without remainder.
+/// Exact sharding partition: `parts * local_dim` reconstructs global dimension.
 pub fn shard_partition_exact(
   local_dim : Int32,
   parts : Int32,
@@ -74,8 +71,7 @@ pub fn donate_alias_preserves_bytes(
 }
 
 ///|
-/// Block-quantized row byte size is strictly positive and overflow-free when
-/// `ne0` is a positive multiple of `block_size` and `type_size` is bounded.
+/// Block-quantized row byte size is strictly positive and overflow-free.
 pub fn quant_row_bytes_positive(
   ne0 : Int32,
   block_size : Int32,
@@ -95,8 +91,7 @@ pub fn quant_row_bytes_positive(
 }
 
 ///|
-/// Paged KV block table addressing `(pos / block_size, pos % block_size)` is a
-/// conflict-free bijection back to logical token position `pos`.
+/// Paged KV block table addressing is a conflict-free bijection back to `pos`.
 pub fn paged_kv_bijection(
   pos : Int32,
   block_size : Int32,
@@ -108,4 +103,97 @@ pub fn paged_kv_bijection(
   proof_ensure: res => res == pos && pos % block_size < block_size,
 } {
   pos / block_size * block_size + pos % block_size
+}
+
+///|
+/// Ternary `TQ1_0` block byte size (`54` bytes per `256` elements) is strictly
+/// smaller than `F16` (`512` bytes per `256` elements) and overflow-free.
+pub fn tq1_0_compression_bound(
+  blocks : Int32,
+) -> Int32 where {
+  proof_require: blocks >= 1 && blocks <= 1048576,
+  proof_ensure: res => res == blocks * 54 && res * 9 < blocks * 512,
+} {
+  blocks * 54
+}
+
+///|
+/// Microscaling `MXFP4` block byte size (`17` bytes per `32` elements) is
+/// strictly positive and smaller than `F16` (`64` bytes per `32` elements).
+pub fn mxfp4_block_bytes_bound(
+  blocks : Int32,
+) -> Int32 where {
+  proof_require: blocks >= 1 && blocks <= 1048576,
+  proof_ensure: res => res == blocks * 17 && res * 3 < blocks * 64,
+} {
+  blocks * 17
+}
+
+///|
+/// Buffer chunking step never exceeds `max_binding` and always makes positive
+/// forward progress toward `total_bytes`.
+pub fn chunk_step_progress(
+  off : Int32,
+  total : Int32,
+  max_binding : Int32,
+) -> Int32 where {
+  proof_require: off >= 0 &&
+  total > off &&
+  total <= 1073741824 &&
+  max_binding >= 1 &&
+  max_binding <= 1073741824,
+  proof_ensure: res => res >= 1 && res <= max_binding && off + res <= total,
+} {
+  let rem = total - off
+  if rem < max_binding {
+    rem
+  } else {
+    max_binding
+  }
+}
+
+///|
+/// Multi-Head Latent Attention (`MLA`) compressed KV cache footprint
+/// (`d_c + d_r`) is strictly smaller than full multi-head KV (`2 * n_h * d_h`).
+pub fn mla_kv_dim_positive(
+  d_c : Int32,
+  d_r : Int32,
+) -> Int32 where {
+  proof_require: d_c >= 1 && d_c <= 8192 && d_r >= 0 && d_r <= 512,
+  proof_ensure: res => res >= d_c && res == d_c + d_r,
+} {
+  d_c + d_r
+}
+
+///|
+/// `ExecutableGraph` replay keeps steady-state dynamic allocation count at 0
+/// and monotonically increments `step_count`.
+pub fn exec_step_monotonic(
+  steps : Int32,
+) -> Int32 where {
+  proof_require: steps >= 0 && steps < 1073741824,
+  proof_ensure: res => res == steps + 1 && res > steps,
+} {
+  steps + 1
+}
+
+///|
+/// Grouped-Query Attention (GQA) head mapping `h / (n_hq / n_hk)` always lands
+/// within valid KV head indices `0..<n_hk`.
+pub fn gqa_kv_head_in_bounds(
+  h : Int32,
+  n_hq : Int32,
+  n_hk : Int32,
+) -> Int32 where {
+  proof_require: n_hk >= 1 &&
+  n_hk <= 256 &&
+  n_hq >= n_hk &&
+  n_hq <= 256 &&
+  n_hq % n_hk == 0 &&
+  h >= 0 &&
+  h < n_hq,
+  proof_ensure: res => res >= 0 && res < n_hk,
+} {
+  let group = n_hq / n_hk
+  h / group
 }

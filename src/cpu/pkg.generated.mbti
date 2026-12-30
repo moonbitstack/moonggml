@@ -5,22 +5,41 @@ import {
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/graph",
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonknob",
 }
 
 // Values
 pub let cpu : Cpu
 
+pub let default_cpu_config : CpuConfig
+
 pub fn flash_attn_paged(q~ : Array[Float], k_blocks~ : Array[Array[Float]], v_blocks~ : Array[Array[Float]], block_table~ : Array[Int32], block_size~ : Int32, n_tokens~ : Int32, head_dim~ : Int32, scale~ : Float, causal? : Bool, window? : Int32, alibi_slope? : Float, softcap? : Float) -> Array[Float] raise @tensor.Refused
+
+pub fn mla_attn_direct(q_nope~ : Array[Float], q_rope~ : Array[Float], c_kv~ : Array[Float], k_rope~ : Array[Float], d_c~ : Int32, d_r~ : Int32, n_heads~ : Int32, n_tokens~ : Int32, scale~ : Float) -> Array[Float] raise @tensor.Refused
 
 // Errors
 
 // Types and methods
 pub struct Cpu {
   vector : Bool
+  config : CpuConfig
 }
+pub fn Cpu::config(Self) -> CpuConfig
+pub fn Cpu::from_config(CpuConfig) -> Self
 pub fn Cpu::new(vector? : Bool) -> Self
 pub fn Cpu::vector(Self) -> Bool
 pub impl @backend.Backend for Cpu
+
+#derive(Eq)
+pub(all) struct CpuConfig {
+  threads : Int32
+  vector : Bool
+  tile_m : Int32
+  tile_n : Int32
+  online_q8_act : Bool
+}
+#callsite(autofill(loc))
+pub fn CpuConfig::resolve(config? : Self, threads? : Int32, vector? : Bool, tile_m? : Int32, tile_n? : Int32, online_q8_act? : Bool, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
 
 // Type aliases
 

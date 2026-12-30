@@ -6,9 +6,13 @@ import {
 }
 
 // Values
+pub const QK_MX : Int32 = 32
+
 pub const QK_MXFP4 : Int32 = 32
 
 pub const QK_TQ : Int32 = 256
+
+pub fn build_ternary_lut(ArrayView[Float]) -> Array[Float] raise @tensor.Refused
 
 pub fn dequantize_into(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, dst~ : FixedArray[Float], dst_index? : Int32, n~ : Int32) -> Unit raise @tensor.Refused
 
@@ -16,27 +20,21 @@ pub fn dequantize_into_image(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], 
 
 pub fn dequantize_mxfp4(FixedArray[Byte], Int32, FixedArray[Float], Int32, Int32) -> Unit raise @tensor.Refused
 
+pub fn dequantize_mxfp8(FixedArray[Byte], Int32, FixedArray[Float], Int32, Int32, is_e5m2? : Bool) -> Unit raise @tensor.Refused
+
 pub fn dequantize_row(dtype~ : @tensor.Dtype, image~ : FixedArray[Byte], offset? : Int32, n~ : Int32) -> Array[Float] raise @tensor.Refused
 
 pub fn dequantize_tq1_0(FixedArray[Byte], Int32, FixedArray[Float], Int32, Int32) -> Unit raise @tensor.Refused
 
 pub fn dequantize_tq2_0(FixedArray[Byte], Int32, FixedArray[Float], Int32, Int32) -> Unit raise @tensor.Refused
 
-pub fn e8m0_to_f32(Int32) -> Float
-
-pub fn f32_to_e8m0(Float) -> Int32
-
-pub fn f32_to_f8_e4m3(Float) -> Int32
-
-pub fn f32_to_f8_e5m2(Float) -> Int32
-
-pub fn f8_e4m3_to_f32(Int32) -> Float
-
-pub fn f8_e5m2_to_f32(Int32) -> Float
-
 pub fn quantize_into(dtype~ : @tensor.Dtype, values~ : ArrayView[Float], image~ : FixedArray[Byte], offset? : Int32) -> Unit raise @tensor.Refused
 
 pub fn quantize_mxfp4(ArrayView[Float], FixedArray[Byte], Int32) -> Unit raise @tensor.Refused
+
+pub fn quantize_mxfp8(ArrayView[Float], FixedArray[Byte], Int32, is_e5m2? : Bool) -> Unit raise @tensor.Refused
+
+pub fn quantize_tq1_0(ArrayView[Float], FixedArray[Byte], Int32) -> Unit raise @tensor.Refused
 
 pub fn quantize_tq2_0(ArrayView[Float], FixedArray[Byte], Int32) -> Unit raise @tensor.Refused
 
@@ -49,6 +47,10 @@ pub fn vec_dot_q4_0_q8_0(FixedArray[Byte], Int32, FixedArray[Byte], Int32, Int32
 pub fn vec_dot_q4_k_q8_k(FixedArray[Byte], Int32, FixedArray[Byte], Int32, Int32) -> Float raise @tensor.Refused
 
 pub fn vec_dot_q8_0_q8_0(FixedArray[Byte], Int32, FixedArray[Byte], Int32, Int32) -> Float raise @tensor.Refused
+
+pub fn vec_dot_tq1_0_act(FixedArray[Byte], Int32, ArrayView[Float], Int32) -> Float raise @tensor.Refused
+
+pub fn vec_dot_tq2_0_lut(FixedArray[Byte], Int32, ArrayView[Float], Int32) -> Float raise @tensor.Refused
 
 // Errors
 

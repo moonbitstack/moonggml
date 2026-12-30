@@ -14,6 +14,18 @@ pub let rope : Rope
 // Errors
 
 // Types and methods
+pub struct Captured {
+  graph : Graph
+  node_count : Int32
+  input_count : Int32
+  output_count : Int32
+}
+pub fn Captured::graph(Self) -> Graph
+pub fn Captured::input_count(Self) -> Int32
+pub fn Captured::node_count(Self) -> Int32
+pub fn Captured::of(Graph) -> Self
+pub fn Captured::output_count(Self) -> Int32
+
 pub struct Ctx {
   graph : Graph
 }
@@ -30,14 +42,19 @@ pub fn Ctx::div(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @t
 pub fn Ctx::donate(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::exp(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::flash_attn(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, scale~ : Float, window? : Int32, mask? : @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::flash_attn_back(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, scale~ : Float) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::flash_attn_paged(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, scale~ : Float, block_size~ : Int32, window? : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::fused_tile(Self, spec~ : @kernel.KernelSpec, src~ : Array[@tensor.Tensor], ne~ : Array[Int32]) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::gelu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::gelu_back(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::get_rows(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::graph(Self) -> Graph
 pub fn Ctx::group_norm(Self, @tensor.Tensor, groups~ : Int32, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::im2col(Self, @tensor.Tensor, kh~ : Int32, kw~ : Int32, stride? : Int32, pad? : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::input(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::layer_norm_back(Self, @tensor.Tensor, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::log(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::mla_attn(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor, scale~ : Float, d_c~ : Int32, d_r~ : Int32) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul_mat(Self, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::mul_mat_id(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
@@ -53,6 +70,7 @@ pub fn Ctx::rms_norm(Self, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise
 pub fn Ctx::rms_norm_back(Self, @tensor.Tensor, @tensor.Tensor, eps? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::rope(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::rope_2d(Self, @tensor.Tensor, @tensor.Tensor, cfg? : Rope) -> @tensor.Tensor raise @tensor.Refused
+pub fn Ctx::rope_back(Self, @tensor.Tensor, @tensor.Tensor, rope? : Rope) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::scale(Self, @tensor.Tensor, scale? : Float) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::set_rows(Self, @tensor.Tensor, @tensor.Tensor, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
 pub fn Ctx::silu(Self, @tensor.Tensor) -> @tensor.Tensor raise @tensor.Refused
@@ -77,8 +95,10 @@ pub struct Graph {
   outputs : Array[@tensor.Tensor]
 }
 pub fn Graph::inputs(Self) -> Array[@tensor.Tensor]
+pub fn Graph::iter(Self) -> Iter[Node]
 pub fn Graph::len(Self) -> Int32
 pub fn Graph::new() -> Self
+#alias("_[_]")
 pub fn Graph::node(Self, Int32) -> Node raise @tensor.Refused
 pub fn Graph::nodes(Self) -> Array[Node]
 pub fn Graph::outputs(Self) -> Array[@tensor.Tensor]
@@ -139,9 +159,15 @@ pub(all) enum Op {
   Conv1d(Int32, Int32, Int32)
   Conv2d(Int32, Int32, Int32, Int32)
   Pool2d(Int32, Int32, Int32, Bool)
+  FlashAttnPaged(Float, Int32, Int32)
+  MlaAttn(Float, Int32, Int32)
   RmsNormBack(Float)
+  LayerNormBack(Float)
   SiluBack
+  GeluBack
+  RopeBack(Rope)
   SoftmaxBack
+  FlashAttnBack(Float)
   CrossEntropyLoss
 }
 pub fn Op::name(Self) -> String

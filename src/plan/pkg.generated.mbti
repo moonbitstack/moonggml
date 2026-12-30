@@ -4,10 +4,13 @@ package "moonbitstack/moonggml/plan"
 import {
   "moonbitstack/moonggml/graph",
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonknob",
 }
 
 // Values
 pub let arena : Arena
+
+pub let default_plan_config : PlanConfig
 
 pub let fresh : Fresh
 
@@ -41,6 +44,7 @@ pub struct FusePass {
   staged : Bool
   lower_elementwise : Bool
 }
+pub fn FusePass::from_config(PlanConfig) -> Self
 pub fn FusePass::new(tile_block? : Int32, staged? : Bool, lower_elementwise? : Bool) -> Self
 pub impl Pass for FusePass
 
@@ -68,6 +72,15 @@ pub fn Plan::total_slot_bytes(Self) -> Int32
 pub fn Plan::verify_non_overlap(Self) -> Bool
 pub fn Plan::with_arena(slots~ : Array[Slot], arena_bytes~ : Int32) -> Self
 pub impl Show for Plan
+
+#derive(Eq)
+pub(all) struct PlanConfig {
+  tile_block : Int32
+  staged : Bool
+  lower_elementwise : Bool
+}
+#callsite(autofill(loc))
+pub fn PlanConfig::resolve(config? : Self, tile_block? : Int32, staged? : Bool, lower_elementwise? : Bool, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
 
 pub(all) struct ProfileReport {
   slot_count : Int32

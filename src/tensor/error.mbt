@@ -45,3 +45,18 @@ pub impl Show for Broken with fn output(self, logger) {
     Broken(message) => logger.write_string(message)
   }
 }
+
+///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(_self) {
+  @moonward.Refused
+}
+
+///|
+pub impl @moonward.ErrorClassified for Exceeded with fn error_class(_self) {
+  @moonward.Exceeded
+}
+
+///|
+pub impl @moonward.ErrorClassified for Broken with fn error_class(_self) {
+  @moonward.Broken
+}

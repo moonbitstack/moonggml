@@ -5,6 +5,9 @@ import {
   "moonbitstack/moonggml/quant",
   "moonbitstack/moonggml/sched",
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonnum/fp",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
 }
 
 options(

@@ -75,12 +75,16 @@ fn block_image(
     }
     @tensor.F16 => {
       let buf = FixedArray::make(64, b'\x00')
+      let sl = @slice.MutByteSlice::of(buf)
       let mut err = 0.0
       let back : Array[Float] = []
       for i in 0..<32 {
-        let bits = @tensor.f32_to_f16_bits(sample[i])
-        @tensor.write_u16_le(buf, i * 2, bits)
-        let value = @tensor.f16_to_f32(bits)
+        let h = @fp.F16::of_f32(sample[i])
+        let bits = h.to_bits().reinterpret_as_int()
+        sl.put_u16(i * 2, bits & 0xFFFF, order=@fixed.Little) catch {
+          _ => ()
+        }
+        let value = h.to_f32()
         back.push(value)
         let d = (value - sample[i]).abs().to_double()
         if d > err {
@@ -91,12 +95,16 @@ fn block_image(
     }
     @tensor.BF16 => {
       let buf = FixedArray::make(64, b'\x00')
+      let sl = @slice.MutByteSlice::of(buf)
       let mut err = 0.0
       let back : Array[Float] = []
       for i in 0..<32 {
-        let bits = @tensor.f32_to_bf16_bits(sample[i])
-        @tensor.write_u16_le(buf, i * 2, bits)
-        let value = @tensor.bf16_to_f32(bits)
+        let h = @fp.Bf16::of_f32(sample[i])
+        let bits = h.to_bits().reinterpret_as_int()
+        sl.put_u16(i * 2, bits & 0xFFFF, order=@fixed.Little) catch {
+          _ => ()
+        }
+        let value = h.to_f32()
         back.push(value)
         let d = (value - sample[i]).abs().to_double()
         if d > err {
@@ -107,8 +115,13 @@ fn block_image(
     }
     @tensor.Q4_K => {
       let buf = FixedArray::make(144, b'\x00')
-      @tensor.write_u16_le(buf, 0, 0x3400)
-      @tensor.write_u16_le(buf, 2, 0x2C00)
+      let sl = @slice.MutByteSlice::of(buf)
+      sl.put_u16(0, 0x3400, order=@fixed.Little) catch {
+        _ => ()
+      }
+      sl.put_u16(2, 0x2C00, order=@fixed.Little) catch {
+        _ => ()
+      }
       for i in 4..<16 {
         @tensor.write_u8(buf, i, 0x21)
       }

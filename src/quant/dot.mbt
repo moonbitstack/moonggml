@@ -25,8 +25,8 @@ pub fn vec_dot_q8_0_q8_0(
   for block in 0..<(n / QK) {
     let pa = a_off + block * 34
     let pb = b_off + block * 34
-    let da = @tensor.read_f16(a, pa)
-    let db = @tensor.read_f16(b, pb)
+    let da = read_f16(a, pa)
+    let db = read_f16(b, pb)
     let mut sumi = 0
     for j in 0..<QK {
       sumi = sumi +
@@ -53,8 +53,8 @@ pub fn vec_dot_q4_0_q8_0(
   for block in 0..<(n / QK) {
     let pa = a_off + block * 18
     let pb = b_off + block * 34
-    let da = @tensor.read_f16(a, pa)
-    let db = @tensor.read_f16(b, pb)
+    let da = read_f16(a, pa)
+    let db = read_f16(b, pb)
     let mut sumi = 0
     for j in 0..<16 {
       let q = @tensor.read_u8(a, pa + 2 + j)
@@ -86,10 +86,10 @@ pub fn vec_dot_q4_k_q8_k(
   for block in 0..<(n / QK_K) {
     let pa = a_off + block * 144
     let pb = b_off + block * 292
-    let d_a = @tensor.read_f16(a, pa)
-    let dmin_a = @tensor.read_f16(a, pa + 2)
+    let d_a = read_f16(a, pa)
+    let dmin_a = read_f16(a, pa + 2)
     let d_b = Float::reinterpret_from_int(
-      @tensor.read_u32_le(b, pb).reinterpret_as_int(),
+      read_u32_le(b, pb).reinterpret_as_int(),
     )
     let d_all = d_a * d_b
     let dmin_all = dmin_a * d_b

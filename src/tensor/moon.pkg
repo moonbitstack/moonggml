@@ -10,4 +10,9 @@ import {
   "moonbitstack/moonvar/fixed",
   "moonbitstack/moonvar/slice",
   "moonbitstack/moonvec",
+  "moonbitstack/moonward",
 }
+
+import {
+  "moonbitstack/moonnum/fp",
+} for "test"

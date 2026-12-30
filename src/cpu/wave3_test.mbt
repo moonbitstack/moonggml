@@ -24,11 +24,11 @@ test "lowbit codecs: TQ2_0, FP8 E4M3/E5M2, MXFP4 round-trip and vec_dot" {
       assert_eq(tq_out[i], 0.0F)
     }
   }
-  // FP8 E4M3 and E5M2 exact values
-  let b4 = @quant.f32_to_f8_e4m3(1.5F)
-  assert_true((@quant.f8_e4m3_to_f32(b4) - 1.5F).abs() < 1.0e-5F)
-  let b5 = @quant.f32_to_f8_e5m2(-4.0F)
-  assert_true((@quant.f8_e5m2_to_f32(b5) + 4.0F).abs() < 1.0e-5F)
+  // FP8 E4M3 and E5M2 exact values via @fp
+  let b4 = @fp.F8E4M3::of_f32(1.5F)
+  assert_true((b4.to_f32() - 1.5F).abs() < 1.0e-5F)
+  let b5 = @fp.F8E5M2::of_f32(-4.0F)
+  assert_true((b5.to_f32() + 4.0F).abs() < 1.0e-5F)
   // MXFP4 round-trip
   let mx_vals = Array::makei(32, fn(i) { Float::from_int(i % 7 - 3) })
   let mx_buf = FixedArray::make(17, b'\x00')

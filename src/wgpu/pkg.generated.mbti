@@ -5,10 +5,15 @@ import {
   "moonbitstack/moonggml/backend",
   "moonbitstack/moonggml/graph",
   "moonbitstack/moonggml/tensor",
+  "moonbitstack/moonknob",
   "moonbitstack/moonwgpu",
+  "moonbitstack/moonwgpu/alloc",
+  "moonbitstack/moonwgpu/interop",
 }
 
 // Values
+pub let default_wgpu_config : WgpuConfig
+
 pub fn plan_buffer_chunks(Int64, max_binding_bytes? : Int64) -> Array[BufferChunk] raise @tensor.Refused
 
 // Errors
@@ -19,6 +24,16 @@ pub(all) struct BufferChunk {
   offset : Int64
   len : Int64
 }
+
+pub struct SlabPool {
+  allocator : @alloc.SlabAllocator
+}
+pub fn SlabPool::alloc(Self, size~ : Int32, alignment? : Int32) -> @alloc.SlabSlice?
+pub fn SlabPool::free(Self, @alloc.SlabSlice) -> Bool
+pub fn SlabPool::new(slab_size? : Int32) -> Self
+pub fn SlabPool::slab_count(Self) -> Int32
+pub fn SlabPool::total_capacity(Self) -> Int32
+pub fn SlabPool::used_bytes(Self) -> Int32
 
 pub struct Wgpu {
   device : @moonwgpu.Device
@@ -37,11 +52,21 @@ pub fn Wgpu::supports_op(Self, @graph.Op) -> Bool
 pub fn Wgpu::upload(Self, @tensor.Tensor, Bytes) -> Unit raise @tensor.Refused
 pub impl @backend.Backend for Wgpu
 
+#derive(Eq)
+pub(all) struct WgpuConfig {
+  block_size : Int32
+  slab_bytes : Int32
+  prefer_subgroups : Bool
+}
+#callsite(autofill(loc))
+pub fn WgpuConfig::resolve(config? : Self, block_size? : Int32, slab_bytes? : Int32, prefer_subgroups? : Bool, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
+
 pub struct WgpuStorage {
   buf : @moonwgpu.Buffer
   len : Int32
 }
 pub fn WgpuStorage::buffer(Self) -> @moonwgpu.Buffer
+pub fn WgpuStorage::export_shared(Self, backing? : @interop.SharedBacking, byte_offset? : Int64) -> @interop.SharedBufferHandle
 pub fn WgpuStorage::new(buf~ : @moonwgpu.Buffer, byte_len~ : Int32) -> Self
 pub impl @tensor.Storage for WgpuStorage
 

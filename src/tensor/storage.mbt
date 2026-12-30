@@ -71,6 +71,12 @@ pub fn HostStorage::image(self : HostStorage) -> FixedArray[Byte] {
 }
 
 ///|
+/// Zero-copy mutable byte slice view over this host storage.
+pub fn HostStorage::slice(self : HostStorage) -> @slice.MutByteSlice {
+  @slice.MutByteSlice::of(self.image)
+}
+
+///|
 /// A copy of the bytes.
 pub fn HostStorage::bytes(self : HostStorage) -> Bytes {
   Bytes::from_array(self.image)
@@ -103,28 +109,6 @@ pub fn read_i8(image : FixedArray[Byte], at : Int32) -> Int32 {
 }
 
 ///|
-/// Two bytes, little endian.
-pub fn read_u16_le(image : FixedArray[Byte], at : Int32) -> Int32 {
-  @slice.MutByteSlice::of(image).get_u16(at, order=@fixed.Little) catch {
-    _ => 0
-  }
-}
-
-///|
-/// Four bytes, little endian.
-pub fn read_u32_le(image : FixedArray[Byte], at : Int32) -> UInt32 {
-  @slice.MutByteSlice::of(image).get_u32(at, order=@fixed.Little) catch {
-    _ => 0U
-  }
-}
-
-///|
-/// Sixteen bits of a 16-bit float pattern, as its number.
-pub fn read_f16(image : FixedArray[Byte], at : Int32) -> Float {
-  f16_to_f32(read_u16_le(image, at))
-}
-
-///|
 /// The float at element `index`.
 pub fn read_f32_at(image : FixedArray[Byte], index : Int32) -> Float {
   @slice.MutByteSlice::of(image).get_f32(index * 4, order=@fixed.Little) catch {
@@ -144,34 +128,6 @@ pub fn read_i32_at(image : FixedArray[Byte], index : Int32) -> Int32 {
 /// Writes one byte.
 pub fn write_u8(image : FixedArray[Byte], at : Int32, value : Int32) -> Unit {
   @slice.MutByteSlice::of(image).put_u8(at, value & 0xFF) catch {
-    _ => ()
-  }
-}
-
-///|
-/// Writes two bytes, little endian.
-pub fn write_u16_le(
-  image : FixedArray[Byte],
-  at : Int32,
-  value : Int32,
-) -> Unit {
-  @slice.MutByteSlice::of(image).put_u16(
-    at,
-    value & 0xFFFF,
-    order=@fixed.Little,
-  ) catch {
-    _ => ()
-  }
-}
-
-///|
-/// Writes four bytes, little endian.
-pub fn write_u32_le(
-  image : FixedArray[Byte],
-  at : Int32,
-  value : UInt32,
-) -> Unit {
-  @slice.MutByteSlice::of(image).put_u32(at, value, order=@fixed.Little) catch {
     _ => ()
   }
 }

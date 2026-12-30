@@ -1,6 +1,6 @@
 name = "moonbitstack/moonggml"
 
-version = "0.1.7"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -57,13 +57,15 @@ source = "src"
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonnum@0.6.1",
-  "moonbitstack/moongguf@0.1.9",
-  "moonbitstack/moonstl@0.7.2",
-  "moonbitstack/moonvar@0.5.0",
-  "moonbitstack/moonvec@0.2.7",
-  "moonbitstack/moonsmt@0.1.7",
-  "moonbitstack/moondask@0.1.8",
-  "moonbitstack/moontile@0.1.7",
-  "moonbitstack/moonwgpu@0.3.2",
+  "moonbitstack/moonnum@0.7.0",
+  "moonbitstack/moongguf@0.2.0",
+  "moonbitstack/moonstl@0.8.0",
+  "moonbitstack/moonvar@0.6.0",
+  "moonbitstack/moonvec@0.3.0",
+  "moonbitstack/moonsmt@0.2.0",
+  "moonbitstack/moondask@0.2.0",
+  "moonbitstack/moontile@0.2.0",
+  "moonbitstack/moonwgpu@0.4.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonward@0.5.0",
 }

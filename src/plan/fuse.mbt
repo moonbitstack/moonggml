@@ -2,6 +2,50 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Three-layer `@moonknob`-arbitrated configuration for `FusePass`.
+#derive(Eq)
+pub(all) struct PlanConfig {
+  tile_block : Int32
+  staged : Bool
+  lower_elementwise : Bool
+}
+
+///|
+pub let default_plan_config : PlanConfig = {
+  tile_block: 64,
+  staged: false,
+  lower_elementwise: false,
+}
+
+///|
+/// Resolves `PlanConfig` using `@moonknob.Merge` (`Preset < Config < Flat`).
+#callsite(autofill(loc))
+pub fn PlanConfig::resolve(
+  config? : PlanConfig,
+  tile_block? : Int32,
+  staged? : Bool,
+  lower_elementwise? : Bool,
+  wins~ : @moonknob.Wins = @moonknob.Extra,
+  loc~ : SourceLoc,
+) -> PlanConfig {
+  ignore(loc)
+  let m = @moonknob.Merge::new(wins)
+  let base = match config {
+    Some(c) => c
+    None => default_plan_config
+  }
+  {
+    tile_block: m.pick("tile_block", base.tile_block, tile_block),
+    staged: m.pick("staged", base.staged, staged),
+    lower_elementwise: m.pick(
+      "lower_elementwise",
+      base.lower_elementwise,
+      lower_elementwise,
+    ),
+  }
+}
+
+///|
 /// Operator fusion pass lowering elementwise/matmul/rmsnorm patterns into
 /// `@moontile` tiled kernel specifications (`@graph.Op::FusedTile`).
 pub struct FusePass {
@@ -24,6 +68,15 @@ pub fn FusePass::new(
   lower_elementwise~ : Bool = false,
 ) -> FusePass {
   { tile_block, staged, lower_elementwise, }
+}
+
+///|
+pub fn FusePass::from_config(config : PlanConfig) -> FusePass {
+  {
+    tile_block: config.tile_block,
+    staged: config.staged,
+    lower_elementwise: config.lower_elementwise,
+  }
 }
 
 ///|
@@ -256,7 +309,7 @@ fn run_fuse(pass : FusePass, graph : @graph.Graph) -> @graph.Graph {
       None =>
         if pass.lower_elementwise {
           let lowered = match node.op() {
-            @graph.Add => Some(@kernel.Add)
+            @graph.Add => Some(@kernel.ElemOp::Add)
             @graph.Sub => Some(@kernel.Sub)
             @graph.Mul => Some(@kernel.Mul)
             @graph.Div => Some(@kernel.Div)

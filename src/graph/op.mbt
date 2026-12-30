@@ -127,9 +127,15 @@ pub(all) enum Op {
   Conv1d(Int32, Int32, Int32)
   Conv2d(Int32, Int32, Int32, Int32)
   Pool2d(Int32, Int32, Int32, Bool)
+  FlashAttnPaged(Float, Int32, Int32)
+  MlaAttn(Float, Int32, Int32)
   RmsNormBack(Float)
+  LayerNormBack(Float)
   SiluBack
+  GeluBack
+  RopeBack(Rope)
   SoftmaxBack
+  FlashAttnBack(Float)
   CrossEntropyLoss
 }
 
@@ -180,9 +186,15 @@ pub fn Op::name(self : Op) -> String {
     Conv1d(_, _, _) => "conv_1d"
     Conv2d(_, _, _, _) => "conv_2d"
     Pool2d(_, _, _, _) => "pool_2d"
+    FlashAttnPaged(_, _, _) => "flash_attn_paged"
+    MlaAttn(_, _, _) => "mla_attn"
     RmsNormBack(_) => "rms_norm_back"
+    LayerNormBack(_) => "layer_norm_back"
     SiluBack => "silu_back"
+    GeluBack => "gelu_back"
+    RopeBack(_) => "rope_back"
     SoftmaxBack => "softmax_back"
+    FlashAttnBack(_) => "flash_attn_back"
     CrossEntropyLoss => "cross_entropy_loss"
   }
 }
