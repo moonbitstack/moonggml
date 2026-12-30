@@ -28,6 +28,14 @@ import {
   "moonbitstack/moonnum/fp",
 } for "test"
 
+#cfg(target = "native")
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/json",
+} for "test"
+
 options(
   "allow-experimental-packages": [ "moonbitlang/core/simd" ],
+  targets: { "corpus_test.mbt": [ "native" ] },
 )

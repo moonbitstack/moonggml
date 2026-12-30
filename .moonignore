@@ -7,3 +7,6 @@ target/
 
 # Examples are read in the repository and run in CI; they do not ship.
 src/examples/
+
+# External test fixtures are read by `moon test`; they do not ship.
+tests/

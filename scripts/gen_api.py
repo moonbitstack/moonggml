@@ -4,6 +4,7 @@
 """Generate docs/api.html from docs/api.template.html, moon.mod, pkg.generated.mbti, and /// comments."""
 
 import html
+import json
 import pathlib
 import re
 import sys
@@ -12,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "docs" / "api.template.html"
 OUT = ROOT / "docs" / "api.html"
 INDEX = ROOT / "docs" / "index.html"
-CORPUS = ROOT / "src" / "internal" / "corpus" / "data.mbt"
+CORPUS = ROOT / "tests" / "fixtures" / "corpus.json"
 
 DECL_SRC = re.compile(
     r"^pub(?:\([a-z]+\))?\s+(?:async\s+)?(?:fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
@@ -30,9 +31,9 @@ def read_meta():
 def read_case_count():
     if not CORPUS.exists():
         return None
-    head = CORPUS.read_text(encoding="utf-8")[:2000]
-    found = re.search(r"^//\s*(\d+)\s+cases\.", head, re.M)
-    return int(found.group(1)) if found else None
+    data = json.loads(CORPUS.read_text(encoding="utf-8"))
+    cases = data.get("cases")
+    return len(cases) if isinstance(cases, list) else None
 
 
 def collect_docs(folder: pathlib.Path):
